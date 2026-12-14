@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720" role="img" aria-labelledby="uc-title uc-desc">
+  <title id="uc-title">SideQuest UML Use Case Diagram (R01-R06)</title>
+  <desc id="uc-desc">UML Use Case Diagram for Group 2627_019 covering Core Requirements R01 through R06 across Visitor, Registered User, Participant, Mission Creator, Platform Administrator, and Map Tile Service actors.</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .boundary { fill: #f8fafc; stroke: #1e293b; stroke-width: 2; rx: 8; }
+      .sys-title { fill: #0f172a; font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .uc { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.75; }
+      .uc-sub { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; }
+      .uc-text { fill: #0f172a; font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .uc-subtext { fill: #334155; font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .actor-line { stroke: #1e293b; stroke-width: 2; fill: none; stroke-linecap: round; }
+      .actor-head { fill: #ffffff; stroke: #1e293b; stroke-width: 2; }
+      .actor-label { fill: #0f172a; font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .assoc { stroke: #334155; stroke-width: 1.5; fill: none; }
+      .gen { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .dep { stroke: #475569; stroke-width: 1.4; stroke-dasharray: 6 4; fill: none; }
+      .stereo { fill: #475569; font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .ext-box { fill: #f1f5f9; stroke: #475569; stroke-width: 1.75; rx: 6; }
+    </style>
+    <marker id="arrow-hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="720"/>
+
+  <!-- System Boundary -->
+  <rect class="boundary" x="325" y="20" width="625" height="680" rx="8"/>
+  <text class="sys-title" x="637" y="45">SideQuest System (Assigned Scope: R01–R06)</text>
+
+  <!-- Actors (Left) -->
+  <!-- Visitor -->
+  <g id="actor-visitor">
+    <circle class="actor-head" cx="80" cy="94" r="12"/>
+    <path class="actor-line" d="M80 106 v28 M62 117 h36 M80 134 l-14 20 M80 134 l14 20"/>
+    <text class="actor-label" x="80" y="171">Visitor</text>
+  </g>
+
+  <!-- Registered User -->
+  <g id="actor-registered">
+    <circle class="actor-head" cx="80" cy="276" r="12"/>
+    <path class="actor-line" d="M80 288 v28 M62 299 h36 M80 316 l-14 20 M80 316 l14 20"/>
+    <text class="actor-label" x="80" y="353">Registered User</text>
+  </g>
+
+  <!-- Participant -->
+  <g id="actor-participant">
+    <circle class="actor-head" cx="235" cy="364" r="12"/>
+    <path class="actor-line" d="M235 376 v28 M217 387 h36 M235 404 l-14 20 M235 404 l14 20"/>
+    <text class="actor-label" x="235" y="441">Participant</text>
+  </g>
+
+  <!-- Mission Creator -->
+  <g id="actor-creator">
+    <circle class="actor-head" cx="235" cy="510" r="12"/>
+    <path class="actor-line" d="M235 522 v28 M217 533 h36 M235 550 l-14 20 M235 550 l14 20"/>
+    <text class="actor-label" x="235" y="587">Mission Creator</text>
+  </g>
+
+  <!-- Platform Administrator -->
+  <g id="actor-admin">
+    <circle class="actor-head" cx="80" cy="618" r="12"/>
+    <path class="actor-line" d="M80 630 v28 M62 641 h36 M80 658 l-14 20 M80 658 l14 20"/>
+    <text class="actor-label" x="80" y="695">Platform</text>
+    <text class="actor-label" x="80" y="710">Administrator</text>
+  </g>
+
+  <!-- External Actor (Right) -->
+  <g id="actor-map">
+    <rect class="ext-box" x="975" y="64" width="130" height="52" rx="6"/>
+    <text class="uc-subtext" x="1040" y="85">&lt;&lt;external service&gt;&gt;</text>
+    <text class="actor-label" x="1040" y="103">OpenStreetMap</text>
+  </g>
+
+  <!-- Generalizations -->
+  <line class="gen" x1="80" y1="260" x2="80" y2="180" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="214" y1="364" x2="128" y2="314" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="214" y1="510" x2="128" y2="340" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="80" y1="602" x2="80" y2="365" marker-end="url(#arrow-hollow)"/>
+
+  <!-- Primary Use Cases (Left/Center Column cx=505) -->
+  <g id="uc1">
+    <ellipse class="uc" cx="505" cy="90" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="87">UC-01: Explore &amp; Search Missions</text>
+    <text class="uc-subtext" x="505" y="103">(List &amp; Interactive Map) [R03]</text>
+  </g>
+
+  <g id="uc2">
+    <ellipse class="uc" cx="505" cy="154" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="151">UC-02: View Mission Public Summary</text>
+    <text class="uc-subtext" x="505" y="167">[R03]</text>
+  </g>
+
+  <g id="uc3">
+    <ellipse class="uc" cx="505" cy="218" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="215">UC-03: Register, Authenticate</text>
+    <text class="uc-subtext" x="505" y="231">&amp; Manage Profile [R01]</text>
+  </g>
+
+  <g id="uc8">
+    <ellipse class="uc" cx="505" cy="284" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="281">UC-08: View Personal Area</text>
+    <text class="uc-subtext" x="505" y="297">&amp; Live Notifications [R06]</text>
+  </g>
+
+  <g id="uc6">
+    <ellipse class="uc" cx="505" cy="360" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="357">UC-06: Accept Mission</text>
+    <text class="uc-subtext" x="505" y="373">[R04]</text>
+  </g>
+
+  <g id="uc7">
+    <ellipse class="uc" cx="505" cy="434" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="431">UC-07: Track Objectives, Submit Proof</text>
+    <text class="uc-subtext" x="505" y="447">&amp; Complete / Abandon [R05]</text>
+  </g>
+
+  <g id="uc4">
+    <ellipse class="uc" cx="505" cy="510" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="507">UC-04: Create &amp; Edit Mission Draft</text>
+    <text class="uc-subtext" x="505" y="523">[R02]</text>
+  </g>
+
+  <g id="uc5">
+    <ellipse class="uc" cx="505" cy="576" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="573">UC-05: Publish or Withdraw Mission</text>
+    <text class="uc-subtext" x="505" y="589">[R02]</text>
+  </g>
+
+  <g id="uc9">
+    <ellipse class="uc" cx="505" cy="650" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="647">UC-09: Administer Users</text>
+    <text class="uc-subtext" x="505" y="663">&amp; Categories [R01]</text>
+  </g>
+
+  <!-- Included / Extended Use Cases (Right Column cx=815) -->
+  <g id="uc-reveal">
+    <ellipse class="uc-sub" cx="815" cy="330" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="327">Reveal Secret Objectives</text>
+    <text class="uc-subtext" x="815" y="342">(Secret Timed) [R04]</text>
+  </g>
+
+  <g id="uc-timer">
+    <ellipse class="uc-sub" cx="815" cy="390" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="387">Start Server Countdown</text>
+    <text class="uc-subtext" x="815" y="402">(Timed Mode) [R04]</text>
+  </g>
+
+  <g id="uc-score">
+    <ellipse class="uc-sub" cx="815" cy="450" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="447">Verify Proof &amp; Assign Score</text>
+    <text class="uc-subtext" x="815" y="462">[R05]</text>
+  </g>
+
+  <g id="uc-preview">
+    <ellipse class="uc-sub" cx="815" cy="520" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="517">Preview Public Summary</text>
+    <text class="uc-subtext" x="815" y="532">[R02]</text>
+  </g>
+
+  <!-- Actor Associations -->
+  <line class="assoc" x1="108" y1="105" x2="360" y2="90"/>
+  <line class="assoc" x1="108" y1="120" x2="360" y2="154"/>
+  <line class="assoc" x1="108" y1="136" x2="360" y2="214"/>
+
+  <line class="assoc" x1="108" y1="274" x2="360" y2="222"/>
+  <line class="assoc" x1="108" y1="292" x2="360" y2="284"/>
+
+  <line class="assoc" x1="262" y1="382" x2="360" y2="362"/>
+  <line class="assoc" x1="262" y1="402" x2="360" y2="432"/>
+
+  <line class="assoc" x1="262" y1="528" x2="360" y2="512"/>
+  <line class="assoc" x1="262" y1="546" x2="360" y2="574"/>
+
+  <line class="assoc" x1="112" y1="650" x2="360" y2="650"/>
+
+  <!-- External Map Service Association -->
+  <line class="assoc" x1="650" y1="90" x2="975" y2="90"/>
+
+  <!-- Include / Extend Relationships -->
+  <line class="dep" x1="646" y1="352" x2="704" y2="334" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="673" y="324">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="646" y1="368" x2="704" y2="386" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="673" y="399">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="648" y1="438" x2="704" y2="447" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="675" y="427">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="703" y1="518" x2="650" y2="512" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="677" y="499">&lt;&lt;extend&gt;&gt;</text>
+</svg>

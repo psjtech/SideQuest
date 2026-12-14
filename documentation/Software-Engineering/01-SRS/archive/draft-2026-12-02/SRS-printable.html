@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SideQuest — Software Requirements Specification (Group 2627_019)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 18mm 16mm;
+    @top-left {
+      content: "SideQuest · Software Requirements Specification";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @top-right {
+      content: "Group 2627_019 · A.A. 2026–2027";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @bottom-left {
+      content: "Università degli Studi di Napoli Federico II · INGSW & TECWEB";
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #64748b;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #475569;
+      font-weight: 600;
+    }
+  }
+  @page :first {
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.48;
+    color: #1e293b;
+    margin: 0;
+  }
+  .cover {
+    min-height: 252mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18mm 10mm 12mm 10mm;
+    border-left: 6px solid #1e3a8a;
+    page-break-after: always;
+  }
+  .cover-uni { font-size: 11pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1e3a8a; }
+  .cover-dept { font-size: 9.5pt; color: #475569; margin-top: 4px; }
+  .cover-main { margin-top: 22mm; margin-bottom: auto; }
+  .cover-badge {
+    display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+    padding: 4px 10px; border-radius: 999px; font-size: 9pt; font-weight: 700; margin-bottom: 14px;
+  }
+  .cover-title { font-size: 32pt; font-weight: 800; color: #0f172a; margin: 0 0 8px 0; line-height: 1.1; }
+  .cover-subtitle { font-size: 16pt; font-weight: 600; color: #334155; margin: 0 0 22px 0; }
+  .meta-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; margin-top: 18px; }
+  .meta-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 9.8pt; }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-k { font-weight: 700; color: #334155; }
+  .meta-v { color: #0f172a; text-align: right; max-width: 65%; }
+  .cover-toc { margin-top: 18mm; border-top: 1px solid #cbd5e1; padding-top: 12px; }
+  .cover-toc h3 { margin: 0 0 8px 0; font-size: 10.5pt; color: #0f172a; }
+  .cover-toc ul { margin: 0; padding-left: 18px; color: #475569; font-size: 9.5pt; }
+  .cover-footer { font-size: 9pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+
+  h2 { font-size: 15pt; font-weight: 800; color: #0f172a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; margin: 18px 0 10px 0; break-after: avoid; }
+  h2.chapter-start { page-break-before: always; margin-top: 0; }
+  h2.chapter-start:first-of-type { page-break-before: auto; }
+  h3 { font-size: 11.5pt; font-weight: 700; color: #1e3a8a; margin: 14px 0 6px 0; break-after: avoid; }
+  h4 { font-size: 10.2pt; font-weight: 700; color: #0f172a; margin: 10px 0 4px 0; break-after: avoid; }
+  p { margin: 0 0 8px 0; }
+  ul, ol { margin: 4px 0 10px 0; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 8.8pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #0f172a; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 9pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { background: #1e3a8a; color: #ffffff; font-weight: 700; text-align: left; padding: 6px 8px; border: 1px solid #1e3a8a; }
+  td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  .diagram-figure { margin: 10px 0 14px 0; text-align: center; break-inside: avoid; }
+  .svg-wrap svg { width: 100%; height: auto; max-height: 215mm; border: 1px solid #e2e8f0; border-radius: 6px; }
+  .diagram-uc .svg-wrap svg { max-height: 96mm; width: auto; max-width: 100%; }
+  figcaption { font-size: 8.8pt; color: #475569; margin-top: 6px; font-style: italic; }
+</style>
+</head>
+<body>
+  <section class="cover">
+    <div>
+      <div class="cover-uni">Università degli Studi di Napoli Federico II</div>
+      <div class="cover-dept">Three-Year Degree Course in Computer Science · Software Engineering (INGSW) &amp; Web Technologies (TECWEB) — Channel 1</div>
+    </div>
+    <div class="cover-main">
+      <div class="cover-badge">Academic Year 2026–2027 · Early Delivery Milestone</div>
+      <h1 class="cover-title">SideQuest</h1>
+      <div class="cover-subtitle">Software Requirements Specification (SRS)</div>
+      <div class="meta-card">
+        <div class="meta-row"><span class="meta-k">Group Identifier</span><span class="meta-v"><code>2627_019</code></span></div>
+        <div class="meta-row"><span class="meta-k">Project Modality</span><span class="meta-v">Integrated Project (TECWEB + INGSW)</span></div>
+        <div class="meta-row"><span class="meta-k">Group Size &amp; Route</span><span class="meta-v">1 Student · Early Delivery Route (subject to prior instructor authorization)</span></div>
+        <div class="meta-row"><span class="meta-k">Assigned Scope</span><span class="meta-v">Common Functional Core (<code>R01–R06</code>)</span></div>
+        <div class="meta-row"><span class="meta-k">Deliverable Deadline</span><span class="meta-v">Friday, December 4, 2026</span></div>
+      </div>
+      <div class="cover-toc">
+        <h3>Contents</h3>
+        <ul>
+          <li><strong>Chapter 1:</strong> Introduction, Scope, and System Objectives</li>
+          <li><strong>Chapter 2:</strong> Domain Glossary</li>
+          <li><strong>Chapter 3:</strong> Target Users and Personas</li>
+          <li><strong>Chapter 4:</strong> Functional, Non-Functional, Domain Rules &amp; Documented Assumptions</li>
+          <li><strong>Chapter 5:</strong> UML Use Case Model &amp; Requirement Traceability</li>
+          <li><strong>Chapter 6:</strong> Detailed Cockburn Use Cases &amp; Visual UI Rapid-Prototyping Mockups</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cover-footer">
+      Prepared in accordance with <em>Project SideQuest — General Rules and Specific Requirements (A.A. 2026–2027)</em>, Appendices A, B, and C.
+    </div>
+  </section>
+  <h2 class="chapter-start">Chapter 1: Introduction</h2>
+<h3>1.1 Purpose</h3>
+<p>This Software Requirements Specification (SRS) defines the functional, non-functional, and domain requirements for <strong>SideQuest</strong>, establishing a verifiable baseline for system architecture, object-oriented design, implementation, and testing. It translates the client domain description (Appendix A) and the course-specific constraints for Web Technologies (Appendix B) and Software Engineering (Appendix C) into consistent, unambiguous specifications.</p>
+<h3>1.2 Project Scope</h3>
+<p><strong>SideQuest</strong> is a full-stack web application enabling users to create, discover, accept, and complete short missions and exploratory challenges in their local area or chosen contexts. Activities span exploration, photography, cultural discovery, puzzles, and creative tasks, accessible across desktop and mobile web browsers.</p>
+<p>Because Group <code>2627_019</code> is an <strong>integrated project</strong> (TECWEB + INGSW) following the <strong>solo early delivery route</strong> (1 student, subject to prior instructor authorization under Section 2 of the project rules):</p>
+<ul><li><strong>Assigned Functional Scope:</strong> Core requirements <strong>R01–R06</strong> (user accounts &amp; administration, mission creation &amp; publication, exploration &amp; interactive map search, secret timed mission acceptance &amp; server-authoritative countdowns, progress &amp; proof tracking with completion scoring, and personal area &amp; real-time notifications).</li><li><strong>Out of Scope for Early Solo Route:</strong> Optional feature packages <strong>A (R07–R09)</strong>, <strong>B (R10–R12)</strong>, <strong>C (R13–R15)</strong>, <strong>D (R16–R18)</strong>, and <strong>E (R19–R21)</strong>. Note that under the cyclic package rule (<code>2627_019</code> ending in <code>9</code>, <code>9 mod 5 = 4</code>), Package E would apply only to multi-member groups or non-early solo delivery.</li><li><strong>Cumulative Architectural Constraints:</strong> Both Appendix B and Appendix C apply cumulatively—requiring a responsive Single-Page Application (SPA) front-end, an independent object-oriented REST back-end with persistent server-side storage and server-enforced authorization, an interactive map (Leaflet with OpenStreetMap data), automated unit and end-to-end tests, and containerization.</li></ul>
+<h3>1.3 System Objectives</h3>
+<p>SideQuest is designed to achieve the following measurable objectives:</p>
+<ol><li><strong>Discovery &amp; Exploration (<code>R03</code>):</strong> Allow visitors and registered users to discover published missions via a searchable, filterable list and an interactive geographic map without disclosing hidden objectives prematurely.</li><li><strong>Mission Authoring (<code>R02</code>):</strong> Enable authenticated users to create, edit (prior to participant acceptance), preview, publish, and withdraw standard or secret timed missions.</li><li><strong>Authoritative Timed Execution (<code>R04</code>):</strong> Enforce server-side timers and atomic mission acceptance so that hidden objectives are revealed strictly after acceptance and deadlines cannot be bypassed via page reloads or client clock manipulation.</li><li><strong>Progress, Proof &amp; Recognition (<code>R05</code>):</strong> Track per-objective progress and optional evidence (text notes or images), enforce clear verification criteria, distinguish <code>completed</code>, <code>abandoned</code>, and <code>expired</code> outcomes, and award deterministic mission scores.</li><li><strong>Personal Area &amp; Live Notifications (<code>R06</code>):</strong> Provide each authenticated user with a personal dashboard of created and active/past missions alongside persistent real-time notifications delivered without manual page refresh.</li><li><strong>Security &amp; Administration (<code>R01</code>):</strong> Protect user data and privileged operations through back-end authentication, role-based authorization, and administrative account/platform oversight.</li></ol>
+<h3>1.4 Document Organization</h3>
+<ul><li><strong>Chapter 2 (Glossary):</strong> Standardized domain terminology used consistently across requirements, design, and testing.</li><li><strong>Chapter 3 (Target Users &amp; Personas):</strong> Characterization of user classes and concrete personas.</li><li><strong>Chapter 4 (Requirements, Constraints &amp; Assumptions):</strong> Assigned functional requirements (<code>R01–R06</code>), non-functional requirements, domain business rules, and documented assumptions resolving specification ambiguities.</li><li><strong>Chapter 5 (Use Case Model):</strong> UML Use Case Diagram covering <code>R01–R06</code> and requirement-to-use-case traceability.</li><li><strong>Chapter 6 (Detailed Use Cases &amp; UI Prototypes):</strong> Alistair Cockburn tabular specifications for three significant non-authentication use cases and visual UI mockups for key user flows.</li></ul>
+<h2 class="chapter-start">Chapter 2: Glossary</h2>
+<table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody><tr><td><strong>SideQuest</strong></td><td>The full-stack responsive web application for creating, discovering, and completing short exploratory and creative missions.</td></tr><tr><td><strong>Visitor</strong></td><td>An unauthenticated user browsing public missions via the list or interactive map.</td></tr><tr><td><strong>Registered User</strong></td><td>An authenticated user with a persisted account and editable profile who may act as a Participant and/or Mission Creator.</td></tr><tr><td><strong>Mission Creator</strong></td><td>A Registered User who authors, edits, publishes, and manages a mission.</td></tr><tr><td><strong>Participant</strong></td><td>A Registered User who accepts and executes a published mission authored by another user.</td></tr><tr><td><strong>Platform Administrator</strong></td><td>A privileged user responsible for administrative account management, platform category configuration, and operational oversight (<code>R01</code>).</td></tr><tr><td><strong>Mission</strong></td><td>A reusable activity definition containing a title, presentation, category, ordered objectives, optional geographic coordinates, mode (<code>standard</code> or <code>secret_timed</code>), and participation conditions.</td></tr><tr><td><strong>Objective</strong></td><td>A discrete task or milestone within a mission that a Participant must complete.</td></tr><tr><td><strong>Standard Mission</strong></td><td>A mission whose objectives are visible prior to acceptance and which imposes no server-enforced countdown timer.</td></tr><tr><td><strong>Secret Timed Mission</strong></td><td>A mission whose full objectives remain hidden until acceptance, at which point a server-authoritative countdown begins.</td></tr><tr><td><strong>Mission Instance (Participation)</strong></td><td>A Participant&#x27;s individual execution record for a mission, storing acceptance time, server deadline, objective progress, outcome (<code>active</code>, <code>completed</code>, <code>abandoned</code>, <code>expired</code>), and awarded score.</td></tr><tr><td><strong>Mission Proof</strong></td><td>Optional or required evidence (short text description and/or image upload) attached by a Participant to support objective completion.</td></tr><tr><td><strong>Mission Score</strong></td><td>Deterministic point value awarded to a Participant upon successful mission completion based on completed objectives and a completion bonus.</td></tr><tr><td><strong>Availability Status</strong></td><td>The derived status indicating whether a mission can be accepted (<code>Available</code>, <code>Already Active</code>, <code>Completed</code>, or <code>Withdrawn</code>).</td></tr><tr><td><strong>Notification</strong></td><td>A persisted, server-generated event alert (e.g., mission acceptance, timer expiry, proof outcome, or mission withdrawal) pushed live to the user interface without manual reload.</td></tr><tr><td><strong>Interactive Map</strong></td><td>The client-side geospatial view (Leaflet + OpenStreetMap tiles) displaying georeferenced missions with proper service attribution.</td></tr></tbody></table>
+<h2 class="chapter-start">Chapter 3: Target Users and Personas</h2>
+<h3>3.1 User Roles (<code>R01–R06</code>)</h3>
+<ol><li><strong>Visitor:</strong> Unauthenticated user able to browse, search, filter, and inspect public mission summaries on the list and map (<code>R03</code>). Cannot create missions, accept missions, or view hidden objectives.</li><li><strong>Participant:</strong> Authenticated user who accepts available missions, views revealed objectives, submits objective progress/proof, and reviews outcomes and notifications (<code>R01</code>, <code>R03–R06</code>).</li><li><strong>Mission Creator:</strong> Authenticated user who drafts, previews, edits (before first participation), publishes, and withdraws missions (<code>R01–R02</code>, <code>R06</code>). Any Registered User may both create missions and participate in missions created by others, but cannot accept their own mission.</li><li><strong>Platform Administrator:</strong> Authenticated staff/operator account authorized exclusively by the back-end to view user accounts, suspend or reactivate accounts, and manage platform mission categories (<code>R01</code>).</li></ol>
+<h3>3.2 User Personas</h3>
+<table><thead><tr><th>Persona</th><th>Profile &amp; Context</th><th>Goals</th><th>Pain Points &amp; Design Needs</th></tr></thead><tbody><tr><td><strong>Marta Esposito</strong> <em>(Curious Visitor, 22)</em></td><td>University student browsing from a smartphone while commuting; prefers testing apps before registering.</td><td>Quickly find short local activities by keyword, category, and availability on a map or list.</td><td>May deny browser geolocation; needs manual map panning/filtering and clear pre-login summaries that explain time limits without spoiling secret missions.</td></tr><tr><td><strong>Luca De Santis</strong> <em>(Active Participant, 25)</em></td><td>Amateur photographer and casual gamer using both mobile and desktop browsers during lunch breaks.</td><td>Accept secret timed photo challenges, track objectives reliably under time pressure, upload proof, and see earned points and live alerts.</td><td>Frustrated if a page reload loses progress or skews the timer; requires an accurate server-synced countdown, clear upload validation, and instant status feedback.</td></tr><tr><td><strong>Sara Conti</strong> <em>(Mission Creator, 31)</em></td><td>Cultural tour guide creating short city puzzle trails on a desktop browser.</td><td>Draft missions with clear objectives, optional map pins, and secret time limits; preview the public view; fix typos before participants start.</td><td>Worried about accidentally leaking secret objectives in previews or breaking active participants&#x27; runs if she edits a live mission; needs strict draft/pre-start guardrails.</td></tr><tr><td><strong>Davide Rinaldi</strong> <em>(Platform Administrator, 38)</em></td><td>Platform maintainer responsible for keeping accounts and catalog metadata orderly.</td><td>Inspect registered accounts, deactivate abusive/test accounts, and maintain clean mission categories.</td><td>Requires least-privilege server-enforced access control, clear audit feedback on administrative actions, and separation from regular user flows.</td></tr></tbody></table>
+<h2 class="chapter-start">Chapter 4: Functional, Non-Functional, and Domain Requirements</h2>
+<h3>4.1 Package Assignment &amp; Scope Traceability</h3>
+<p>For Group <code>2627_019</code>, the final digit <code>9</code> (<code>9 mod 5 = 4</code>) maps to <strong>Package E</strong> under the general cyclic assignment. Because this project uses the <strong>1-student early delivery route</strong> (final delivery by March 31, 2027, subject to prior instructor authorization), only the <strong>Common Functional Core (<code>R01–R06</code>)</strong> is assigned.</p>
+<table><thead><tr><th>Requirement ID</th><th>Summary</th><th>Status for <code>2627_019</code> (Solo Early)</th></tr></thead><tbody><tr><td><strong>R01</strong></td><td>Account registration, login/logout, editable profile, data privacy, and admin functions</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R02</strong></td><td>Authenticated mission creation, editing before start, publication, and map placement</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R03</strong></td><td>Public list &amp; interactive map exploration, keyword/category/availability filters, secret preview</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R04</strong></td><td>Authenticated acceptance, hidden objective reveal, server-authoritative countdown &amp; expiry</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R05</strong></td><td>Objective progress tracking, text/image proof, outcome classification, verification &amp; scoring</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R06</strong></td><td>Personal area (created &amp; participating missions) and persisted live notifications</td><td><strong>In Scope (Core)</strong></td></tr><tr><td><strong>R07–R21</strong></td><td>Packages A, B, C, D, and E</td><td><strong>Out of Scope</strong></td></tr></tbody></table>
+<h3>4.2 Detailed Functional Requirements (<code>R01–R06</code>)</h3>
+<h4>R01 — Account, Authentication, Profile, and Administration</h4>
+<ul><li><strong>FR-01.1:</strong> Visitors shall be able to register an account with a unique username, unique email address, and password meeting minimum strength rules.</li><li><strong>FR-01.2:</strong> Registered users shall be able to authenticate (login) and terminate their session (logout); credentials shall be stored using strong salted password hashing.</li><li><strong>FR-01.3:</strong> Authenticated users shall be able to view and update editable profile fields (display name, short bio, preferred city/area) while keeping private account fields inaccessible to other users.</li><li><strong>FR-01.4:</strong> Platform Administrators shall be able to list user accounts, activate/deactivate accounts, and manage supported mission categories via back-end-authorized administrative endpoints.</li></ul>
+<h4>R02 — Creating, Editing, and Publishing Missions</h4>
+<ul><li><strong>FR-02.1:</strong> Authenticated users shall be able to create a mission specifying: title, presentation (public summary), category (<code>Exploration</code>, <code>Photography</code>, <code>Culture</code>, <code>Puzzle</code>, <code>Creative Challenge</code>), one or more ordered objectives, optional geographic location (latitude/longitude), mode (<code>standard</code> or <code>secret_timed</code>), duration in minutes (mandatory when <code>secret_timed</code>), and participation conditions.</li><li><strong>FR-02.2:</strong> A mission shall be saved initially as a <code>draft</code> and may be explicitly published (<code>published</code>) or withdrawn (<code>withdrawn</code>) by its Creator or an Administrator.</li><li><strong>FR-02.3:</strong> A Creator shall be able to edit all fields of a mission while it is in <code>draft</code> or while <code>published</code> with zero accepted participants. Once at least one Participant has accepted the mission, objectives, mode, and duration are locked; only withdrawal remains permitted.</li><li><strong>FR-02.4:</strong> The Creator shall be able to preview the public card/detail representation prior to publishing to confirm that secret objectives are hidden.</li></ul>
+<h4>R03 — Exploration, Search, and Interactive Map</h4>
+<ul><li><strong>FR-03.1:</strong> Unauthenticated Visitors and authenticated users shall be able to browse all <code>published</code> missions in both a paginated/scrollable list view and an interactive map view (Leaflet with OpenStreetMap tiles).</li><li><strong>FR-03.2:</strong> Users shall be able to search missions by keyword (matching title or presentation) and filter by category, mission mode (<code>standard</code> vs. <code>secret_timed</code>), and availability status.</li><li><strong>FR-03.3:</strong> For a <code>secret_timed</code> mission, public list and detail endpoints shall return only preliminary metadata (title, presentation, category, location, time limit, participation conditions, and objective count) and <strong>must strip all objective descriptions</strong> until the user holds an active or completed participation.</li></ul>
+<h4>R04 — Accepting and Managing Timed Missions</h4>
+<ul><li><strong>FR-04.1:</strong> An authenticated user who is not the mission&#x27;s Creator and meets its participation conditions may accept a <code>published</code> mission, creating a server-persisted <code>Mission Instance</code>.</li><li><strong>FR-04.2:</strong> For <code>secret_timed</code> missions, acceptance triggers an atomic server operation that records <code>started_at = server_now</code> and <code>deadline_at = server_now + duration_seconds</code>, transitions the instance to <code>active</code>, and returns the previously hidden objectives.</li><li><strong>FR-04.3:</strong> Remaining time shall always be computed from authoritative server timestamps; reloading the page, switching devices, or altering the client system clock shall never extend <code>deadline_at</code>.</li><li><strong>FR-04.4:</strong> Any attempt to read/update objectives or submit completion at or after <code>deadline_at</code> (<code>server_now &gt;= deadline_at</code>) shall automatically transition the instance to <code>expired</code> and reject late progress mutations.</li></ul>
+<h4>R05 — Progress, Proof Submission, Completion, and Scoring</h4>
+<ul><li><strong>FR-05.1:</strong> During an <code>active</code> mission instance, the Participant shall be able to inspect unlocked objectives, mark individual objectives as completed, and attach optional or objective-mandated proof (text note up to 500 characters and/or image file up to 5 MB in JPEG/PNG/WebP format, including simulated demo uploads).</li><li><strong>FR-05.2:</strong> Server validation shall verify instance ownership, active status, non-expiration, and proof format constraints before persisting progress.</li><li><strong>FR-05.3:</strong> A Participant may explicitly abandon an <code>active</code> mission (<code>abandoned</code>), locking further progress updates on that instance.</li><li><strong>FR-05.4:</strong> When all objectives of an <code>active</code> mission are marked completed and pass verification rules before <code>deadline_at</code> (for timed missions), the server transitions the instance to <code>completed</code>, computes the <strong>Mission Score</strong> (<code>10 × completed_objectives + 20</code> completion bonus points), and persists the final outcome. <code>abandoned</code> and <code>expired</code> instances receive <code>0</code> points.</li></ul>
+<h4>R06 — Personal Area and Real-Time Notifications</h4>
+<ul><li><strong>FR-06.1:</strong> Each authenticated user shall have a Personal Area showing two distinct sections: <strong>My Participations</strong> (active, completed, abandoned, and expired instances with timers/scores) and <strong>My Created Missions</strong> (drafts, published, withdrawn, and participant counts).</li><li><strong>FR-06.2:</strong> The system shall generate persisted notifications for key lifecycle events: mission accepted, mission completed/expired/abandoned, proof validation outcome, and withdrawal of an active mission.</li><li><strong>FR-06.3:</strong> New notifications shall appear in the user interface automatically without manual page reload (via Server-Sent Events) and remain accessible in a notification history panel with read/unread state.</li></ul>
+<h3>4.3 Non-Functional Requirements</h3>
+<table><thead><tr><th>ID</th><th>Category</th><th>Requirement</th></tr></thead><tbody><tr><td><strong>NFR-01</strong></td><td>Security &amp; Access Control</td><td>Every protected API endpoint shall verify authentication and role/ownership authorization server-side; client UI gating alone is insufficient.</td></tr><tr><td><strong>NFR-02</strong></td><td>Time Integrity</td><td>All timed mission start times and deadlines shall originate exclusively from the server clock.</td></tr><tr><td><strong>NFR-03</strong></td><td>Confidentiality</td><td>Secret objective text, password hashes, and private account details shall never be included in unauthorized HTTP responses or client state.</td></tr><tr><td><strong>NFR-04</strong></td><td>Usability &amp; Responsiveness</td><td>The SPA shall adapt cleanly across mobile (<code>≥ 360px</code> width) and desktop (<code>≥ 1280px</code> width) viewports for all core flows.</td></tr><tr><td><strong>NFR-05</strong></td><td>Accessibility</td><td>Interactive UI controls shall provide programmatic labels, keyboard operability, visible focus indicators, and WCAG 2.2 AA contrast.</td></tr><tr><td><strong>NFR-06</strong></td><td>Reliability &amp; Error Handling</td><td>Validation, authorization, and network errors shall return structured JSON error codes (<code>4xx</code>/<code>5xx</code>) and actionable UI feedback preserving user form inputs.</td></tr><tr><td><strong>NFR-07</strong></td><td>Maintainability &amp; OO Design</td><td>Back-end business rules and state transitions shall be encapsulated in object-oriented domain/service classes decoupled from Express HTTP handlers.</td></tr><tr><td><strong>NFR-08</strong></td><td>Persistence</td><td>Accounts, profiles, missions, objectives, mission instances, proof records, and notifications shall reside in a persistent server-side database.</td></tr><tr><td><strong>NFR-09</strong></td><td>Real-Time Updates</td><td>Notifications shall surface in open client sessions within 3 seconds of server emission without manual refresh.</td></tr><tr><td><strong>NFR-10</strong></td><td>Geospatial Compliance</td><td>Interactive maps shall display OpenStreetMap attribution and respect tile usage policies, with list fallback if tiles are unreachable.</td></tr><tr><td><strong>NFR-11</strong></td><td>Performance</td><td>Standard read/filter API requests shall respond within 500 ms under local demonstration load (<code>≤ 50</code> concurrent requests).</td></tr><tr><td><strong>NFR-12</strong></td><td>Portability &amp; Deployment</td><td>Front-end, back-end, and database services shall be containerized (Docker / Docker Compose) for reproducible setup in under 5 minutes.</td></tr></tbody></table>
+<h3>4.4 Domain Constraints &amp; Business Rules</h3>
+<ol><li><strong>Definition vs. Instance Separation:</strong> A <code>Mission</code> (authored definition) is strictly separate from a <code>Participation</code> (one Participant&#x27;s execution instance).</li><li><strong>State Lifecycles:</strong><ul><li><code>Mission</code> states: <code>draft</code> → <code>published</code> → <code>withdrawn</code> (irreversible once withdrawn).</li><li><code>Participation</code> states: <code>active</code> → <code>{completed | abandoned | expired}</code> (all three terminal states are immutable).</li></ul></li><li><strong>Self-Participation Prohibition:</strong> A Creator cannot accept their own mission to prevent artificial score inflation.</li><li><strong>Concurrency &amp; Idempotency:</strong> A Participant may have at most one <code>active</code> instance per mission at any time; duplicate accept requests return the existing <code>active</code> instance or a <code>409 Conflict</code> without creating duplicate records.</li><li><strong>Proof Verification &amp; Scoring Rule:</strong> Each objective declares <code>requires_proof</code> (<code>none</code>, <code>text</code>, or <code>image</code>). Server verification enforces presence and format/size constraints (<code>≤ 500</code> chars text; <code>≤ 5 MB</code> JPEG/PNG/WebP image). Upon completing all objectives in time, the Participant earns <code>10 × objectives_count + 20</code> points.</li></ol>
+<h3>4.5 Documented Assumptions Resolving Ambiguities (<code>Appendix A.1 &amp; A.8</code>)</h3>
+<ol><li><strong>Unified User Account:</strong> Rather than maintaining separate login systems for Creators and Participants, every Registered User holds both capabilities by default; only <code>Platform Administrator</code> requires an elevated role flag.</li><li><strong>Pre-Start Edit Boundary (<code>R02</code>):</strong> A published mission remains editable only while zero <code>Participation</code> records reference it. Once accepted by any user, modifying objectives or timer duration is blocked to preserve fairness; the Creator may instead <code>withdraw</code> the mission (existing <code>active</code> instances are allowed to finish or expire cleanly, while new acceptances are blocked).</li><li><strong>Retry Policy (<code>R04</code>):</strong> Once a user completes a mission (<code>completed</code>), they cannot re-accept it for additional points. If a user <code>abandoned</code> or <code>expired</code> an attempt, they may start a fresh attempt after the previous instance is closed.</li><li><strong>Simulated Locations &amp; Proof (<code>A.1 Note</code>):</strong> All map coordinates and image/text proofs may be simulated via browser inputs or sample fixtures during demonstrations; no physical GPS tracking or real-world travel is required.</li><li><strong>Notification Transport (<code>R06</code>):</strong> Server-Sent Events (SSE) is adopted for lightweight one-way server-to-client push notifications, paired with database persistence so missed alerts appear on the next session login.</li><li><strong>External Map Availability (<code>A.8</code>):</strong> If external OpenStreetMap tile servers are unavailable offline during evaluation, the list view and coordinate badges remain fully functional without blocking mission browsing or acceptance.</li></ol>
+<h2 class="chapter-start">Chapter 5: Use Case Model</h2>
+<h3>5.1 UML Use Case Diagram (<code>R01–R06</code>)</h3>
+<figure class="diagram-figure diagram-uc"><div class="svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" role="img" aria-labelledby="uc-title uc-desc">
+  <title id="uc-title">SideQuest UML Use Case Diagram (R01-R06)</title>
+  <desc id="uc-desc">UML Use Case Diagram for Group 2627_019 covering Core Requirements R01 through R06 across Visitor, Registered User, Participant, Mission Creator, Platform Administrator, and Map Tile Service actors.</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .boundary { fill: #f8fafc; stroke: #1e293b; stroke-width: 2; rx: 8; }
+      .sys-title { fill: #0f172a; font: 700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .uc { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.75; }
+      .uc-sub { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.5; }
+      .uc-text { fill: #0f172a; font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .uc-subtext { fill: #334155; font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .actor-line { stroke: #1e293b; stroke-width: 2; fill: none; stroke-linecap: round; }
+      .actor-head { fill: #ffffff; stroke: #1e293b; stroke-width: 2; }
+      .actor-label { fill: #0f172a; font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .assoc { stroke: #334155; stroke-width: 1.5; fill: none; }
+      .gen { stroke: #1e293b; stroke-width: 1.5; fill: none; }
+      .dep { stroke: #475569; stroke-width: 1.4; stroke-dasharray: 6 4; fill: none; }
+      .stereo { fill: #475569; font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .ext-box { fill: #f1f5f9; stroke: #475569; stroke-width: 1.75; rx: 6; }
+    </style>
+    <marker id="arrow-hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#475569" stroke-width="1.6"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="720"/>
+
+  <!-- System Boundary -->
+  <rect class="boundary" x="325" y="20" width="625" height="680" rx="8"/>
+  <text class="sys-title" x="637" y="45">SideQuest System (Assigned Scope: R01–R06)</text>
+
+  <!-- Actors (Left) -->
+  <!-- Visitor -->
+  <g id="actor-visitor">
+    <circle class="actor-head" cx="80" cy="94" r="12"/>
+    <path class="actor-line" d="M80 106 v28 M62 117 h36 M80 134 l-14 20 M80 134 l14 20"/>
+    <text class="actor-label" x="80" y="171">Visitor</text>
+  </g>
+
+  <!-- Registered User -->
+  <g id="actor-registered">
+    <circle class="actor-head" cx="80" cy="276" r="12"/>
+    <path class="actor-line" d="M80 288 v28 M62 299 h36 M80 316 l-14 20 M80 316 l14 20"/>
+    <text class="actor-label" x="80" y="353">Registered User</text>
+  </g>
+
+  <!-- Participant -->
+  <g id="actor-participant">
+    <circle class="actor-head" cx="235" cy="364" r="12"/>
+    <path class="actor-line" d="M235 376 v28 M217 387 h36 M235 404 l-14 20 M235 404 l14 20"/>
+    <text class="actor-label" x="235" y="441">Participant</text>
+  </g>
+
+  <!-- Mission Creator -->
+  <g id="actor-creator">
+    <circle class="actor-head" cx="235" cy="510" r="12"/>
+    <path class="actor-line" d="M235 522 v28 M217 533 h36 M235 550 l-14 20 M235 550 l14 20"/>
+    <text class="actor-label" x="235" y="587">Mission Creator</text>
+  </g>
+
+  <!-- Platform Administrator -->
+  <g id="actor-admin">
+    <circle class="actor-head" cx="80" cy="618" r="12"/>
+    <path class="actor-line" d="M80 630 v28 M62 641 h36 M80 658 l-14 20 M80 658 l14 20"/>
+    <text class="actor-label" x="80" y="695">Platform</text>
+    <text class="actor-label" x="80" y="710">Administrator</text>
+  </g>
+
+  <!-- External Actor (Right) -->
+  <g id="actor-map">
+    <rect class="ext-box" x="975" y="64" width="130" height="52" rx="6"/>
+    <text class="uc-subtext" x="1040" y="85">&lt;&lt;external service&gt;&gt;</text>
+    <text class="actor-label" x="1040" y="103">OpenStreetMap</text>
+  </g>
+
+  <!-- Generalizations -->
+  <line class="gen" x1="80" y1="260" x2="80" y2="180" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="214" y1="364" x2="128" y2="314" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="214" y1="510" x2="128" y2="340" marker-end="url(#arrow-hollow)"/>
+  <line class="gen" x1="80" y1="602" x2="80" y2="365" marker-end="url(#arrow-hollow)"/>
+
+  <!-- Primary Use Cases (Left/Center Column cx=505) -->
+  <g id="uc1">
+    <ellipse class="uc" cx="505" cy="90" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="87">UC-01: Explore &amp; Search Missions</text>
+    <text class="uc-subtext" x="505" y="103">(List &amp; Interactive Map) [R03]</text>
+  </g>
+
+  <g id="uc2">
+    <ellipse class="uc" cx="505" cy="154" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="151">UC-02: View Mission Public Summary</text>
+    <text class="uc-subtext" x="505" y="167">[R03]</text>
+  </g>
+
+  <g id="uc3">
+    <ellipse class="uc" cx="505" cy="218" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="215">UC-03: Register, Authenticate</text>
+    <text class="uc-subtext" x="505" y="231">&amp; Manage Profile [R01]</text>
+  </g>
+
+  <g id="uc8">
+    <ellipse class="uc" cx="505" cy="284" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="281">UC-08: View Personal Area</text>
+    <text class="uc-subtext" x="505" y="297">&amp; Live Notifications [R06]</text>
+  </g>
+
+  <g id="uc6">
+    <ellipse class="uc" cx="505" cy="360" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="357">UC-06: Accept Mission</text>
+    <text class="uc-subtext" x="505" y="373">[R04]</text>
+  </g>
+
+  <g id="uc7">
+    <ellipse class="uc" cx="505" cy="434" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="431">UC-07: Track Objectives, Submit Proof</text>
+    <text class="uc-subtext" x="505" y="447">&amp; Complete / Abandon [R05]</text>
+  </g>
+
+  <g id="uc4">
+    <ellipse class="uc" cx="505" cy="510" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="507">UC-04: Create &amp; Edit Mission Draft</text>
+    <text class="uc-subtext" x="505" y="523">[R02]</text>
+  </g>
+
+  <g id="uc5">
+    <ellipse class="uc" cx="505" cy="576" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="573">UC-05: Publish or Withdraw Mission</text>
+    <text class="uc-subtext" x="505" y="589">[R02]</text>
+  </g>
+
+  <g id="uc9">
+    <ellipse class="uc" cx="505" cy="650" rx="145" ry="26"/>
+    <text class="uc-text" x="505" y="647">UC-09: Administer Users</text>
+    <text class="uc-subtext" x="505" y="663">&amp; Categories [R01]</text>
+  </g>
+
+  <!-- Included / Extended Use Cases (Right Column cx=815) -->
+  <g id="uc-reveal">
+    <ellipse class="uc-sub" cx="815" cy="330" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="327">Reveal Secret Objectives</text>
+    <text class="uc-subtext" x="815" y="342">(Secret Timed) [R04]</text>
+  </g>
+
+  <g id="uc-timer">
+    <ellipse class="uc-sub" cx="815" cy="390" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="387">Start Server Countdown</text>
+    <text class="uc-subtext" x="815" y="402">(Timed Mode) [R04]</text>
+  </g>
+
+  <g id="uc-score">
+    <ellipse class="uc-sub" cx="815" cy="450" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="447">Verify Proof &amp; Assign Score</text>
+    <text class="uc-subtext" x="815" y="462">[R05]</text>
+  </g>
+
+  <g id="uc-preview">
+    <ellipse class="uc-sub" cx="815" cy="520" rx="112" ry="24"/>
+    <text class="uc-text" x="815" y="517">Preview Public Summary</text>
+    <text class="uc-subtext" x="815" y="532">[R02]</text>
+  </g>
+
+  <!-- Actor Associations -->
+  <line class="assoc" x1="108" y1="105" x2="360" y2="90"/>
+  <line class="assoc" x1="108" y1="120" x2="360" y2="154"/>
+  <line class="assoc" x1="108" y1="136" x2="360" y2="214"/>
+
+  <line class="assoc" x1="108" y1="274" x2="360" y2="222"/>
+  <line class="assoc" x1="108" y1="292" x2="360" y2="284"/>
+
+  <line class="assoc" x1="262" y1="382" x2="360" y2="362"/>
+  <line class="assoc" x1="262" y1="402" x2="360" y2="432"/>
+
+  <line class="assoc" x1="262" y1="528" x2="360" y2="512"/>
+  <line class="assoc" x1="262" y1="546" x2="360" y2="574"/>
+
+  <line class="assoc" x1="112" y1="650" x2="360" y2="650"/>
+
+  <!-- External Map Service Association -->
+  <line class="assoc" x1="650" y1="90" x2="975" y2="90"/>
+
+  <!-- Include / Extend Relationships -->
+  <line class="dep" x1="646" y1="352" x2="704" y2="334" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="673" y="324">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="646" y1="368" x2="704" y2="386" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="673" y="399">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="648" y1="438" x2="704" y2="447" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="675" y="427">&lt;&lt;include&gt;&gt;</text>
+
+  <line class="dep" x1="703" y1="518" x2="650" y2="512" marker-end="url(#arrow-open)"/>
+  <text class="stereo" x="677" y="499">&lt;&lt;extend&gt;&gt;</text>
+</svg>
+</div><figcaption>SideQuest UML Use Case Diagram covering R01 to R06</figcaption></figure>
+<p><em>(Source modeling notes: <code>Visitor</code> is generalized by <code>Registered User</code>, which acts in <code>Participant</code> and <code>Mission Creator</code> capacities; <code>Platform Administrator</code> handles <code>R01</code> administrative actions; <code>Map Tile Service</code> serves as an external supporting actor for geospatial rendering. <code>Accept Mission</code> includes <code>Reveal Secret Objectives</code> and <code>Start Server Countdown</code> for secret timed missions.)</em></p>
+<h3>5.2 Requirement-to-Use-Case Traceability Matrix</h3>
+<table><thead><tr><th>Requirement</th><th>Use Case(s)</th><th>Primary Actor(s)</th></tr></thead><tbody><tr><td><strong>R01</strong> Account, login, profile &amp; admin</td><td><code>UC-03</code> Register, Authenticate &amp; Manage Profile; <code>UC-09</code> Administer Users &amp; Categories</td><td>Registered User, Platform Administrator</td></tr><tr><td><strong>R02</strong> Create, edit &amp; publish missions</td><td><code>UC-04</code> Create &amp; Edit Mission Draft; <code>UC-05</code> Publish or Withdraw Mission</td><td>Mission Creator</td></tr><tr><td><strong>R03</strong> Explore, search &amp; map view</td><td><code>UC-01</code> Explore &amp; Search Missions (List &amp; Map); <code>UC-02</code> View Mission Public Summary</td><td>Visitor, Registered User</td></tr><tr><td><strong>R04</strong> Accept &amp; manage timed missions</td><td><code>UC-06</code> Accept Mission <em>(includes Reveal Secret Objectives &amp; Start Server Countdown)</em></td><td>Participant</td></tr><tr><td><strong>R05</strong> Progress, proof &amp; completion</td><td><code>UC-07</code> Track Objectives, Submit Proof &amp; Complete/Abandon Mission</td><td>Participant</td></tr><tr><td><strong>R06</strong> Personal area &amp; notifications</td><td><code>UC-08</code> View Personal Area &amp; Manage Notifications</td><td>Registered User</td></tr></tbody></table>
+<h2 class="chapter-start">Chapter 6: Detailed Use Cases &amp; UI Prototypes</h2>
+<p>In compliance with Appendix C.6.1.e, this chapter formalizes <strong>three significant use cases</strong> (excluding registration and authentication) using <strong>Alistair Cockburn&#x27;s tabular template</strong>, accompanied by rapid-prototyping UI mockups. <code>UC-06</code> serves as the primary showcase for the early SRS delivery.</p>
+<h3>6.1 UC-06: Accept a Secret Timed Mission <em>(Primary Early-Delivery Showcase)</em></h3>
+<table><thead><tr><th>Field</th><th>Specification</th></tr></thead><tbody><tr><td><strong>Use Case ID &amp; Name</strong></td><td><code>UC-06</code> — Accept a Secret Timed Mission</td></tr><tr><td><strong>Scope &amp; Level</strong></td><td>SideQuest Application / User Goal</td></tr><tr><td><strong>Primary Actor</strong></td><td>Participant (Authenticated Registered User)</td></tr><tr><td><strong>Supporting Actors</strong></td><td>SideQuest REST API, Persistent Database, Notification Service (SSE)</td></tr><tr><td><strong>Goal</strong></td><td>Accept an eligible <code>secret_timed</code> mission, start its server-authoritative countdown, and unlock its hidden objectives without allowing premature disclosure or timer manipulation.</td></tr><tr><td><strong>Preconditions</strong></td><td>1. Participant is authenticated with an active account.<br>2. Target mission is in <code>published</code> state and is not authored by the Participant.<br>3. Participant has no existing <code>active</code> or <code>completed</code> instance for this mission and meets stated participation conditions.</td></tr><tr><td><strong>Trigger</strong></td><td>Participant clicks <strong>Accept Mission</strong> on the mission summary screen.</td></tr><tr><td><strong>Success Guarantee (Postconditions)</strong></td><td>1. Exactly one <code>active</code> <code>Participation</code> record is persisted with server-generated <code>started_at</code> and <code>deadline_at = started_at + duration_seconds</code>.<br>2. Secret objectives are returned exclusively to the authorized Participant.<br>3. An acceptance notification is persisted and emitted via SSE.</td></tr><tr><td><strong>Minimal Guarantee</strong></td><td>On any validation, authorization, or concurrency failure, no partial or duplicate <code>Participation</code> record is created, secret objectives remain concealed, and a clear error message is displayed.</td></tr><tr><td><strong>Main Success Scenario</strong></td><td>1. Participant opens a <code>secret_timed</code> mission summary via Explore (<code>UC-01</code> / <code>UC-02</code>).<br>2. System displays preliminary metadata (title, presentation, category, location, time limit, objective count) with objective details withheld.<br>3. Participant clicks <strong>Accept Mission</strong> and confirms starting the timer.<br>4. Front-end sends <code>POST /api/missions/:id/accept</code>.<br>5. Back-end verifies authentication, mission <code>published</code> status, non-ownership, and absence of an existing <code>active</code>/<code>completed</code> instance.<br>6. Back-end atomically creates the <code>Participation</code> record using <code>server_now</code> to set <code>started_at</code> and <code>deadline_at</code>, and persists an acceptance notification.<br>7. Back-end returns HTTP <code>201 Created</code> with the instance payload, <code>deadline_at</code>, and unlocked objectives.<br>8. Front-end renders the unlocked objectives and a live countdown synced against <code>deadline_at</code>.</td></tr><tr><td><strong>Extensions</strong></td><td><strong>3a. Participant is unauthenticated:</strong> System prompts login/registration (<code>UC-03</code>), then redirects back to the mission summary.<br><strong>5a. Mission was withdrawn or does not exist:</strong> Back-end returns <code>404</code>/<code>409</code> (<code>MISSION_UNAVAILABLE</code>); UI informs Participant and refreshes list.<br><strong>5b. Participant is the Mission Creator:</strong> Back-end returns <code>403</code> (<code>SELF_PARTICIPATION_FORBIDDEN</code>).<br><strong>5c. Concurrent/duplicate accept request:</strong> Database uniqueness constraint prevents duplicate <code>active</code> instances; back-end returns existing <code>active</code> instance (<code>200 OK</code>) or <code>409 Conflict</code> if already <code>completed</code>.</td></tr><tr><td><strong>Special Requirements</strong></td><td>Reloading the browser, switching devices, or altering the local OS clock must not reset or extend <code>deadline_at</code>. Secret objectives must never appear in pre-acceptance HTML/JSON payloads.</td></tr></tbody></table>
+<h3>6.2 UC-07: Track Objectives, Submit Proof, and Complete a Mission</h3>
+<table><thead><tr><th>Field</th><th>Specification</th></tr></thead><tbody><tr><td><strong>Use Case ID &amp; Name</strong></td><td><code>UC-07</code> — Track Objectives, Submit Proof, and Complete a Mission</td></tr><tr><td><strong>Scope &amp; Level</strong></td><td>SideQuest Application / User Goal</td></tr><tr><td><strong>Primary Actor</strong></td><td>Participant</td></tr><tr><td><strong>Supporting Actors</strong></td><td>SideQuest REST API, Persistent Database, Notification Service (SSE)</td></tr><tr><td><strong>Goal</strong></td><td>Record objective completions with required/optional proof before expiration and obtain an authoritative mission outcome and score.</td></tr><tr><td><strong>Preconditions</strong></td><td>Participant owns an <code>active</code> <code>Participation</code> instance whose <code>deadline_at</code> (if timed) has not passed.</td></tr><tr><td><strong>Trigger</strong></td><td>Participant marks an objective complete (attaching text/image proof if applicable) or clicks <strong>Complete Mission</strong> / <strong>Abandon Mission</strong>.</td></tr><tr><td><strong>Success Guarantee (Postconditions)</strong></td><td>Objective progress and valid proof are persisted. When all objectives pass verification before <code>deadline_at</code>, the instance transitions to <code>completed</code>, <code>Mission Score</code> is credited, and a live notification is stored and pushed.</td></tr><tr><td><strong>Minimal Guarantee</strong></td><td>Rejected proof or expired submissions do not corrupt valid prior progress; invalid form inputs are preserved in the UI with field-level errors.</td></tr><tr><td><strong>Main Success Scenario</strong></td><td>1. Participant opens their <code>active</code> mission instance from the mission page or Personal Area (<code>UC-08</code>).<br>2. System fetches current server state, unlocked objectives, remaining server time, and completed flags.<br>3. Participant selects an uncompleted objective, enters a short description (optional or required) and/or selects an image proof file, and submits.<br>4. Back-end authenticates the user, verifies instance ownership, checks <code>status === &#x27;active&#x27;</code> and <code>server_now &lt; deadline_at</code>, and validates proof format/size.<br>5. Back-end persists the objective completion and proof metadata.<br>6. Back-end checks whether all mission objectives are now completed; if so, it transitions the instance to <code>completed</code>, computes <code>score = 10 × objectives_count + 20</code>, and emits a completion notification.<br>7. Front-end updates progress indicators, displays the final <code>completed</code> badge and awarded points, and shows the live notification.</td></tr><tr><td><strong>Extensions</strong></td><td><strong>4a. Server deadline has passed (<code>server_now &gt;= deadline_at</code>):</strong> Back-end transitions the instance to <code>expired</code> with <code>score = 0</code>, emits an expiration notification, and returns <code>409</code> (<code>MISSION_EXPIRED</code>); UI locks progress inputs and displays the expired state.<br><strong>4b. Proof validation fails (unsupported MIME type or <code>&gt; 5 MB</code>):</strong> Back-end returns <code>400</code> (<code>INVALID_PROOF</code>); UI keeps entered text and shows an inline error.<br><strong>3a. Participant chooses Abandon Mission:</strong> Back-end transitions instance to <code>abandoned</code> (<code>score = 0</code>), persists notification, and locks further updates.</td></tr><tr><td><strong>Special Requirements</strong></td><td>Image uploads and locations can use simulated test files during demonstration; file validation must inspect MIME type and byte size on the server.</td></tr></tbody></table>
+<h3>6.3 UC-04 / UC-05: Create, Preview, and Publish a Mission</h3>
+<table><thead><tr><th>Field</th><th>Specification</th></tr></thead><tbody><tr><td><strong>Use Case ID &amp; Name</strong></td><td><code>UC-04/05</code> — Create, Preview, and Publish a Mission</td></tr><tr><td><strong>Scope &amp; Level</strong></td><td>SideQuest Application / User Goal</td></tr><tr><td><strong>Primary Actor</strong></td><td>Mission Creator (Authenticated Registered User)</td></tr><tr><td><strong>Supporting Actors</strong></td><td>SideQuest REST API, Persistent Database, Map Tile Service</td></tr><tr><td><strong>Goal</strong></td><td>Author a valid standard or secret timed mission, verify its public preview hides secret objectives, and publish it to the SideQuest catalog.</td></tr><tr><td><strong>Preconditions</strong></td><td>User is authenticated with an active account.</td></tr><tr><td><strong>Trigger</strong></td><td>User selects <strong>Create Mission</strong> from the navigation bar or Personal Area.</td></tr><tr><td><strong>Success Guarantee (Postconditions)</strong></td><td>A validated mission and its ordered objectives are persisted in <code>published</code> state and immediately discoverable in Explore (<code>UC-01</code>).</td></tr><tr><td><strong>Minimal Guarantee</strong></td><td>Validation errors keep the user&#x27;s unsaved form data intact or saved as a <code>draft</code>; invalid missions are never published.</td></tr><tr><td><strong>Main Success Scenario</strong></td><td>1. Creator opens the Mission Builder form.<br>2. Creator enters title, presentation, category, participation conditions, optional map coordinates (picked on the interactive map or entered manually), mode (<code>standard</code> or <code>secret_timed</code>), and duration in minutes (if timed).<br>3. Creator adds at least one ordered objective, setting its description and proof requirement (<code>none</code>, <code>text</code>, or <code>image</code>).<br>4. Creator clicks <strong>Save Draft</strong> (<code>POST /api/missions</code>).<br>5. Back-end validates schema rules and persists the mission in <code>draft</code> state.<br>6. Creator clicks <strong>Preview Public View</strong>; system renders the exact public summary card/page, confirming secret objectives are concealed when <code>secret_timed</code> is chosen.<br>7. Creator clicks <strong>Publish Mission</strong> (<code>POST /api/missions/:id/publish</code>); back-end verifies ownership and completeness, transitions state to <code>published</code>, and returns <code>200 OK</code>.</td></tr><tr><td><strong>Extensions</strong></td><td><strong>5a. Missing required field or invalid duration (e.g., <code>≤ 0</code> for timed mission):</strong> Back-end returns <code>400</code> (<code>VALIDATION_ERROR</code>) with per-field messages; UI highlights invalid fields without clearing entered values.<br><strong>2a. Creator edits a published mission before first acceptance:</strong> Allowed via <code>PATCH /api/missions/:id</code>. If at least one Participant has already accepted, back-end returns <code>409</code> (<code>MISSION_LOCKED_BY_PARTICIPATION</code>).<br><strong>7a. Creator withdraws a published mission:</strong> <code>POST /api/missions/:id/withdraw</code> hides it from Explore and notifies active Participants.</td></tr><tr><td><strong>Special Requirements</strong></td><td>Creator authorization and pre-start edit lock rules must be enforced strictly by the back-end.</td></tr></tbody></table>
+<h3>6.4 Visual UI Rapid-Prototyping Mockups (<code>C.6.1.e.ii</code>)</h3>
+<p>The following visual prototypes illustrate the responsive SideQuest SPA across all core workflows (<code>R02–R06</code>):</p>
+<ol><li><strong>Explore Missions (<code>R03</code>):</strong> Split list and interactive OpenStreetMap/Leaflet view with keyword search, category/mode/availability filters, and mobile-friendly cards.</li><li><strong>Secret Timed Mission — Pre-Acceptance vs. Post-Acceptance (<code>R04</code> / <code>UC-06</code>):</strong> Demonstrates hidden objective protection before acceptance and server-synced countdown + revealed objectives immediately after acceptance.</li><li><strong>Objective Progress, Proof Upload &amp; Completion (<code>R05</code> / <code>UC-07</code>):</strong> Shows per-objective proof submission (<code>text</code> / <code>image</code>), inline validation, abandon action, and final awarded score.</li><li><strong>Create, Preview &amp; Publish Mission (<code>R02</code> / <code>UC-04–05</code>):</strong> Shows mission metadata, dynamic objective builder, map pin selector, draft saving, and public preview verification.</li><li><strong>Personal Area &amp; Live Notifications (<code>R06</code> / <code>UC-08</code>):</strong> Shows active/past participations, created missions management, and persisted real-time SSE notification feed.</li></ol>
+<figure class="diagram-figure"><div class="svg-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1230" role="img" aria-labelledby="mk-title mk-desc">
+  <title id="mk-title">SideQuest UI Rapid-Prototyping Mockups</title>
+  <desc id="mk-desc">Six responsive UI wireframe screens covering Explore (R03), Secret Timed Pre-Acceptance and Post-Acceptance (R04/UC-06), Objective Progress and Proof (R05/UC-07), Create and Preview Mission (R02/UC-04-05), and Personal Area with Live Notifications (R06/UC-08).</desc>
+  <defs>
+    <style>
+      .bg { fill: #f1f5f9; }
+      .page-title { fill: #0f172a; font: 700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .page-sub { fill: #475569; font: 500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .phone { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .hdr { fill: #0f172a; }
+      .brand { fill: #ffffff; font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .navlink { fill: #cbd5e1; font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .h2 { fill: #0f172a; font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .h3 { fill: #1e293b; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .body { fill: #334155; font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .muted { fill: #64748b; font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .field { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .pill { fill: #e0e7ff; }
+      .pill-txt { fill: #3730a3; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .pill-warn { fill: #fef3c7; }
+      .pill-warn-txt { fill: #92400e; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .pill-ok { fill: #dcfce7; }
+      .pill-ok-txt { fill: #166534; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .btn { fill: #2563eb; }
+      .btn-txt { fill: #ffffff; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .btn-sec { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .btn-sec-txt { fill: #1e293b; font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .btn-danger { fill: #fee2e2; stroke: #fca5a5; stroke-width: 1.5; }
+      .btn-danger-txt { fill: #991b1b; font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .map { fill: #e8f3e8; stroke: #bbf7d0; stroke-width: 1.5; }
+      .road { fill: none; stroke: #ffffff; stroke-width: 5; stroke-linecap: round; }
+      .pin { fill: #2563eb; stroke: #ffffff; stroke-width: 2; }
+      .timer-box { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.5; }
+      .lock-box { fill: #f8fafc; stroke: #cbd5e1; stroke-dasharray: 5 4; stroke-width: 1.5; }
+      .toast { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .cap { fill: #0f172a; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1440" height="1230"/>
+  <text class="page-title" x="48" y="48">SideQuest — Rapid-Prototyping Interface Mockups (Core R02–R06)</text>
+  <text class="page-sub" x="48" y="72">Responsive web SPA wireframes for Group 2627_019 · Desktop &amp; mobile viewport workflows</text>
+
+  <!-- SCREEN 1: Explore Missions (R03) -->
+  <g transform="translate(48 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="255" y="30">Create</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="h2" x="20" y="78">Explore Missions</text>
+    <rect class="field" x="20" y="92" width="380" height="36" rx="8"/>
+    <text class="muted" x="34" y="114">Search by keyword (e.g., courtyard, photo)...</text>
+    <rect class="pill" x="20" y="138" width="52" height="24" rx="12"/><text class="pill-txt" x="38" y="154">All</text>
+    <rect class="pill" x="80" y="138" width="106" height="24" rx="12"/><text class="pill-txt" x="94" y="154">Photography ▾</text>
+    <rect class="pill" x="194" y="138" width="90" height="24" rx="12"/><text class="pill-txt" x="208" y="154">Available ▾</text>
+    <rect class="pill" x="292" y="138" width="108" height="24" rx="12"/><text class="pill-txt" x="306" y="154">Secret Timed</text>
+    <rect class="map" x="20" y="174" width="380" height="145" rx="10"/>
+    <path class="road" d="M35 205 l95 25 l75 -30 l85 40 l90 -25 M45 280 l85 -35 l95 25 l80 -45 l70 30"/>
+    <circle class="pin" cx="130" cy="230" r="8"/><circle class="pin" cx="255" cy="215" r="8"/><circle class="pin" cx="310" cy="272" r="8"/>
+    <text class="muted" x="290" y="311">© OpenStreetMap</text>
+    <rect class="card" x="20" y="332" width="380" height="118" rx="10"/>
+    <text class="h3" x="34" y="356">Hidden Courtyard Trail</text>
+    <rect class="pill-warn" x="275" y="340" width="112" height="22" rx="11"/><text class="pill-warn-txt" x="285" y="355">SECRET · 20 MIN</text>
+    <text class="body" x="34" y="378">Find architectural details in the historic center.</text>
+    <text class="muted" x="34" y="398">Category: Photography · Status: Available · 3 objectives</text>
+    <rect class="btn" x="34" y="408" width="352" height="32" rx="7"/><text class="btn-txt" x="210" y="429">View Summary</text>
+    <text class="muted" x="20" y="476">List fallback remains active if map tiles are unavailable.</text>
+    <text class="cap" x="210" y="540">1. Explore Missions (List &amp; Map) [R03]</text>
+  </g>
+
+  <!-- SCREEN 2A: Secret Timed Mission - Before Acceptance (UC-06 / R04) -->
+  <g transform="translate(510 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="muted" x="20" y="72">← Back to Explore</text>
+    <rect class="pill-warn" x="20" y="86" width="136" height="22" rx="11"/><text class="pill-warn-txt" x="30" y="101">SECRET TIMED · 20 MIN</text>
+    <text class="h2" x="20" y="132">Hidden Courtyard Trail</text>
+    <text class="muted" x="20" y="152">Photography · Old Town · Author: Sara Conti</text>
+    <text class="h3" x="20" y="182">Public Presentation</text>
+    <text class="body" x="20" y="202">Explore three quiet courtyards and capture unique</text>
+    <text class="body" x="20" y="220">stone carvings within 20 minutes of starting.</text>
+    <text class="h3" x="20" y="252">Participation Conditions</text>
+    <text class="body" x="20" y="272">• Authenticated account required (not creator)</text>
+    <text class="body" x="20" y="290">• 3 hidden objectives (image proof required)</text>
+    <rect class="lock-box" x="20" y="312" width="380" height="96" rx="10"/>
+    <text class="h3" x="115" y="346">Objectives Locked Until Acceptance</text>
+    <text class="muted" x="58" y="368">Objective descriptions are withheld by the server until</text>
+    <text class="muted" x="88" y="386">you accept and start the 20:00 countdown.</text>
+    <rect class="btn" x="20" y="424" width="380" height="40" rx="8"/><text class="btn-txt" x="210" y="449">Accept Mission &amp; Start Timer</text>
+    <text class="muted" x="20" y="486">POST /api/missions/:id/accept returns objectives atomically.</text>
+    <text class="cap" x="210" y="540">2a. Secret Mission — Pre-Acceptance [UC-06 / R04]</text>
+  </g>
+
+  <!-- SCREEN 2B: Secret Timed Mission - After Acceptance (UC-06 / R04) -->
+  <g transform="translate(972 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (3)</text>
+    <text class="muted" x="20" y="72">← My Participations</text>
+    <text class="h2" x="20" y="100">Hidden Courtyard Trail</text>
+    <rect class="pill-ok" x="20" y="112" width="110" height="22" rx="11"/><text class="pill-ok-txt" x="32" y="127">ACTIVE INSTANCE</text>
+    <rect class="timer-box" x="20" y="146" width="380" height="64" rx="10"/>
+    <text class="pill-ok-txt" x="36" y="168">SERVER-AUTHORITATIVE TIME REMAINING</text>
+    <text class="h2" x="36" y="196" style="font-size:22px">19:42</text>
+    <text class="muted" x="242" y="194">Synced to server deadline</text>
+    <text class="h3" x="20" y="238">Revealed Objectives (3)</text>
+    <rect class="card" x="20" y="250" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="274">1. Locate the carved stone owl</text>
+    <text class="muted" x="34" y="294">Proof required: Image · Status: Pending</text>
+    <rect class="card" x="20" y="318" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="342">2. Photograph the sunlit archways</text>
+    <text class="muted" x="34" y="362">Proof required: Image · Status: Pending</text>
+    <rect class="card" x="20" y="386" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="410">3. Record inscription year at fountain</text>
+    <text class="muted" x="34" y="430">Proof required: Text note · Status: Pending</text>
+    <rect class="btn" x="20" y="458" width="246" height="38" rx="8"/><text class="btn-txt" x="143" y="482">Submit Objective Progress</text>
+    <rect class="btn-danger" x="276" y="458" width="124" height="38" rx="8"/><text class="btn-danger-txt" x="338" y="482">Abandon</text>
+    <text class="cap" x="210" y="540">2b. Secret Mission — Active &amp; Revealed [UC-06 / R04]</text>
+  </g>
+
+  <!-- SCREEN 3: Objective Progress, Proof & Outcome (UC-07 / R05) -->
+  <g transform="translate(48 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (3)</text>
+    <text class="h2" x="20" y="78">Submit Progress &amp; Proof</text>
+    <text class="muted" x="20" y="98">Hidden Courtyard Trail · Time left: 11:18</text>
+    <rect class="card" x="20" y="114" width="380" height="50" rx="8"/>
+    <text class="h3" x="34" y="137">1. Locate carved stone owl</text>
+    <rect class="pill-ok" x="292" y="126" width="94" height="22" rx="11"/><text class="pill-ok-txt" x="306" y="141">COMPLETED</text>
+    <rect class="card" x="20" y="176" width="380" height="170" rx="8"/>
+    <text class="h3" x="34" y="200">2. Photograph sunlit archways</text>
+    <text class="muted" x="34" y="220">Text note (optional, max 500 chars)</text>
+    <rect class="field" x="34" y="228" width="352" height="44" rx="6"/>
+    <text class="body" x="44" y="254">Captured north archway from courtyard entrance.</text>
+    <text class="muted" x="34" y="290">Image upload (JPEG/PNG/WebP, max 5 MB)</text>
+    <rect class="field" x="34" y="298" width="352" height="34" rx="6"/>
+    <text class="body" x="44" y="320">courtyard_arch_demo.jpg (1.4 MB) ✓</text>
+    <rect class="btn" x="20" y="358" width="380" height="38" rx="8"/><text class="btn-txt" x="210" y="382">Save &amp; Verify Objective</text>
+    <rect class="timer-box" x="20" y="410" width="380" height="84" rx="10"/>
+    <text class="pill-ok-txt" x="34" y="432">COMPLETION PREVIEW · ALL OBJECTIVES VERIFIED</text>
+    <text class="h3" x="34" y="456">Outcome: COMPLETED · Score Awarded: 50 pts</text>
+    <text class="muted" x="34" y="478">Formula: (10 × 3 objectives) + 20 completion bonus</text>
+    <text class="cap" x="210" y="540">3. Progress, Proof &amp; Score [UC-07 / R05]</text>
+  </g>
+
+  <!-- SCREEN 4: Create, Preview & Publish Mission (UC-04/05 / R02) -->
+  <g transform="translate(510 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">Creator</text>
+    <text class="h2" x="20" y="78">Create &amp; Publish Mission</text>
+    <text class="h3" x="20" y="106">Title</text>
+    <rect class="field" x="20" y="114" width="380" height="34" rx="6"/><text class="body" x="32" y="136">Naples Street Art Hunt</text>
+    <text class="h3" x="20" y="168">Category &amp; Mode</text>
+    <rect class="field" x="20" y="176" width="184" height="34" rx="6"/><text class="body" x="32" y="198">Culture ▾</text>
+    <rect class="field" x="216" y="176" width="184" height="34" rx="6"/><text class="body" x="228" y="198">Secret Timed · 30 min</text>
+    <text class="h3" x="20" y="232">Public Presentation</text>
+    <rect class="field" x="20" y="240" width="380" height="54" rx="6"/><text class="body" x="32" y="264">Discover three murals near Via Toledo...</text>
+    <text class="h3" x="20" y="316">Ordered Objectives (2)</text>
+    <rect class="field" x="20" y="324" width="380" height="34" rx="6"/><text class="body" x="32" y="346">1. Find mural by main square [Image proof]</text>
+    <rect class="field" x="20" y="366" width="380" height="34" rx="6"/><text class="body" x="32" y="388">2. Note artist signature [Text proof]</text>
+    <rect class="pill" x="20" y="408" width="118" height="26" rx="13"/><text class="pill-txt" x="34" y="425">+ Add Objective</text>
+    <text class="muted" x="150" y="425">Map Pin: 40.842, 14.248</text>
+    <rect class="btn-sec" x="20" y="448" width="115" height="38" rx="8"/><text class="btn-sec-txt" x="77" y="472">Save Draft</text>
+    <rect class="btn-sec" x="145" y="448" width="120" height="38" rx="8"/><text class="btn-sec-txt" x="205" y="472">Preview</text>
+    <rect class="btn" x="275" y="448" width="125" height="38" rx="8"/><text class="btn-txt" x="337" y="472">Publish</text>
+    <text class="cap" x="210" y="540">4. Create, Preview &amp; Publish [UC-04/05 / R02]</text>
+  </g>
+
+  <!-- SCREEN 5: Personal Area & Live Notifications (UC-08 / R06) -->
+  <g transform="translate(972 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="255" y="30">Explore</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="h2" x="20" y="78">My Personal Area</text>
+    <rect class="pill" x="20" y="92" width="130" height="26" rx="13"/><text class="pill-txt" x="36" y="109">Participating (2)</text>
+    <rect class="btn-sec" x="158" y="92" width="116" height="26" rx="13"/><text class="btn-sec-txt" x="216" y="109">Created (1)</text>
+    <rect class="btn-sec" x="282" y="92" width="118" height="26" rx="13"/><text class="btn-sec-txt" x="341" y="109">Alerts (2 new)</text>
+    <rect class="card" x="20" y="132" width="380" height="72" rx="8"/>
+    <text class="h3" x="34" y="156">Hidden Courtyard Trail</text>
+    <rect class="pill-ok" x="285" y="140" width="100" height="22" rx="11"/><text class="pill-ok-txt" x="296" y="155">COMPLETED</text>
+    <text class="muted" x="34" y="180">Score: 50 pts · Finished in 14m 22s</text>
+    <rect class="card" x="20" y="214" width="380" height="72" rx="8"/>
+    <text class="h3" x="34" y="238">Botanical Garden Sketch</text>
+    <rect class="pill-warn" x="300" y="222" width="85" height="22" rx="11"/><text class="pill-warn-txt" x="315" y="237">ACTIVE</text>
+    <text class="muted" x="34" y="262">Standard Mission · 1 of 3 objectives done</text>
+    <text class="h3" x="20" y="314">Live Notifications (SSE · Persisted)</text>
+    <rect class="toast" x="20" y="326" width="380" height="72" rx="8"/>
+    <text class="pill-txt" x="34" y="348">NEW · JUST NOW (LIVE PUSH)</text>
+    <text class="body" x="34" y="368">Mission "Hidden Courtyard Trail" completed! +50 pts.</text>
+    <text class="muted" x="34" y="386">Stored in history · Mark as read</text>
+    <rect class="card" x="20" y="408" width="380" height="66" rx="8"/>
+    <text class="muted" x="34" y="430">READ · 15 MIN AGO</text>
+    <text class="body" x="34" y="450">Secret objectives unlocked for "Hidden Courtyard Trail".</text>
+    <text class="cap" x="210" y="540">5. Personal Area &amp; Live Notifications [UC-08 / R06]</text>
+  </g>
+</svg>
+</div><figcaption>SideQuest UI Rapid-Prototyping Mockups</figcaption></figure>
+</body>
+</html>

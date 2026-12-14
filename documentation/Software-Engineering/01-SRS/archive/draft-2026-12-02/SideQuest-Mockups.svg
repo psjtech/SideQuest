@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1230" viewBox="0 0 1440 1230" role="img" aria-labelledby="mk-title mk-desc">
+  <title id="mk-title">SideQuest UI Rapid-Prototyping Mockups</title>
+  <desc id="mk-desc">Six responsive UI wireframe screens covering Explore (R03), Secret Timed Pre-Acceptance and Post-Acceptance (R04/UC-06), Objective Progress and Proof (R05/UC-07), Create and Preview Mission (R02/UC-04-05), and Personal Area with Live Notifications (R06/UC-08).</desc>
+  <defs>
+    <style>
+      .bg { fill: #f1f5f9; }
+      .page-title { fill: #0f172a; font: 700 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .page-sub { fill: #475569; font: 500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .phone { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+      .hdr { fill: #0f172a; }
+      .brand { fill: #ffffff; font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .navlink { fill: #cbd5e1; font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .h2 { fill: #0f172a; font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .h3 { fill: #1e293b; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .body { fill: #334155; font: 400 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .muted { fill: #64748b; font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .field { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .card { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.5; }
+      .pill { fill: #e0e7ff; }
+      .pill-txt { fill: #3730a3; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .pill-warn { fill: #fef3c7; }
+      .pill-warn-txt { fill: #92400e; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .pill-ok { fill: #dcfce7; }
+      .pill-ok-txt { fill: #166534; font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+      .btn { fill: #2563eb; }
+      .btn-txt { fill: #ffffff; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .btn-sec { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .btn-sec-txt { fill: #1e293b; font: 700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .btn-danger { fill: #fee2e2; stroke: #fca5a5; stroke-width: 1.5; }
+      .btn-danger-txt { fill: #991b1b; font: 700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+      .map { fill: #e8f3e8; stroke: #bbf7d0; stroke-width: 1.5; }
+      .road { fill: none; stroke: #ffffff; stroke-width: 5; stroke-linecap: round; }
+      .pin { fill: #2563eb; stroke: #ffffff; stroke-width: 2; }
+      .timer-box { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.5; }
+      .lock-box { fill: #f8fafc; stroke: #cbd5e1; stroke-dasharray: 5 4; stroke-width: 1.5; }
+      .toast { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .cap { fill: #0f172a; font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1440" height="1230"/>
+  <text class="page-title" x="48" y="48">SideQuest — Rapid-Prototyping Interface Mockups (Core R02–R06)</text>
+  <text class="page-sub" x="48" y="72">Responsive web SPA wireframes for Group 2627_019 · Desktop &amp; mobile viewport workflows</text>
+
+  <!-- SCREEN 1: Explore Missions (R03) -->
+  <g transform="translate(48 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="255" y="30">Create</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="h2" x="20" y="78">Explore Missions</text>
+    <rect class="field" x="20" y="92" width="380" height="36" rx="8"/>
+    <text class="muted" x="34" y="114">Search by keyword (e.g., courtyard, photo)...</text>
+    <rect class="pill" x="20" y="138" width="52" height="24" rx="12"/><text class="pill-txt" x="38" y="154">All</text>
+    <rect class="pill" x="80" y="138" width="106" height="24" rx="12"/><text class="pill-txt" x="94" y="154">Photography ▾</text>
+    <rect class="pill" x="194" y="138" width="90" height="24" rx="12"/><text class="pill-txt" x="208" y="154">Available ▾</text>
+    <rect class="pill" x="292" y="138" width="108" height="24" rx="12"/><text class="pill-txt" x="306" y="154">Secret Timed</text>
+    <rect class="map" x="20" y="174" width="380" height="145" rx="10"/>
+    <path class="road" d="M35 205 l95 25 l75 -30 l85 40 l90 -25 M45 280 l85 -35 l95 25 l80 -45 l70 30"/>
+    <circle class="pin" cx="130" cy="230" r="8"/><circle class="pin" cx="255" cy="215" r="8"/><circle class="pin" cx="310" cy="272" r="8"/>
+    <text class="muted" x="290" y="311">© OpenStreetMap</text>
+    <rect class="card" x="20" y="332" width="380" height="118" rx="10"/>
+    <text class="h3" x="34" y="356">Hidden Courtyard Trail</text>
+    <rect class="pill-warn" x="275" y="340" width="112" height="22" rx="11"/><text class="pill-warn-txt" x="285" y="355">SECRET · 20 MIN</text>
+    <text class="body" x="34" y="378">Find architectural details in the historic center.</text>
+    <text class="muted" x="34" y="398">Category: Photography · Status: Available · 3 objectives</text>
+    <rect class="btn" x="34" y="408" width="352" height="32" rx="7"/><text class="btn-txt" x="210" y="429">View Summary</text>
+    <text class="muted" x="20" y="476">List fallback remains active if map tiles are unavailable.</text>
+    <text class="cap" x="210" y="540">1. Explore Missions (List &amp; Map) [R03]</text>
+  </g>
+
+  <!-- SCREEN 2A: Secret Timed Mission - Before Acceptance (UC-06 / R04) -->
+  <g transform="translate(510 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="muted" x="20" y="72">← Back to Explore</text>
+    <rect class="pill-warn" x="20" y="86" width="136" height="22" rx="11"/><text class="pill-warn-txt" x="30" y="101">SECRET TIMED · 20 MIN</text>
+    <text class="h2" x="20" y="132">Hidden Courtyard Trail</text>
+    <text class="muted" x="20" y="152">Photography · Old Town · Author: Sara Conti</text>
+    <text class="h3" x="20" y="182">Public Presentation</text>
+    <text class="body" x="20" y="202">Explore three quiet courtyards and capture unique</text>
+    <text class="body" x="20" y="220">stone carvings within 20 minutes of starting.</text>
+    <text class="h3" x="20" y="252">Participation Conditions</text>
+    <text class="body" x="20" y="272">• Authenticated account required (not creator)</text>
+    <text class="body" x="20" y="290">• 3 hidden objectives (image proof required)</text>
+    <rect class="lock-box" x="20" y="312" width="380" height="96" rx="10"/>
+    <text class="h3" x="115" y="346">Objectives Locked Until Acceptance</text>
+    <text class="muted" x="58" y="368">Objective descriptions are withheld by the server until</text>
+    <text class="muted" x="88" y="386">you accept and start the 20:00 countdown.</text>
+    <rect class="btn" x="20" y="424" width="380" height="40" rx="8"/><text class="btn-txt" x="210" y="449">Accept Mission &amp; Start Timer</text>
+    <text class="muted" x="20" y="486">POST /api/missions/:id/accept returns objectives atomically.</text>
+    <text class="cap" x="210" y="540">2a. Secret Mission — Pre-Acceptance [UC-06 / R04]</text>
+  </g>
+
+  <!-- SCREEN 2B: Secret Timed Mission - After Acceptance (UC-06 / R04) -->
+  <g transform="translate(972 98)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (3)</text>
+    <text class="muted" x="20" y="72">← My Participations</text>
+    <text class="h2" x="20" y="100">Hidden Courtyard Trail</text>
+    <rect class="pill-ok" x="20" y="112" width="110" height="22" rx="11"/><text class="pill-ok-txt" x="32" y="127">ACTIVE INSTANCE</text>
+    <rect class="timer-box" x="20" y="146" width="380" height="64" rx="10"/>
+    <text class="pill-ok-txt" x="36" y="168">SERVER-AUTHORITATIVE TIME REMAINING</text>
+    <text class="h2" x="36" y="196" style="font-size:22px">19:42</text>
+    <text class="muted" x="242" y="194">Synced to server deadline</text>
+    <text class="h3" x="20" y="238">Revealed Objectives (3)</text>
+    <rect class="card" x="20" y="250" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="274">1. Locate the carved stone owl</text>
+    <text class="muted" x="34" y="294">Proof required: Image · Status: Pending</text>
+    <rect class="card" x="20" y="318" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="342">2. Photograph the sunlit archways</text>
+    <text class="muted" x="34" y="362">Proof required: Image · Status: Pending</text>
+    <rect class="card" x="20" y="386" width="380" height="58" rx="8"/>
+    <text class="h3" x="34" y="410">3. Record inscription year at fountain</text>
+    <text class="muted" x="34" y="430">Proof required: Text note · Status: Pending</text>
+    <rect class="btn" x="20" y="458" width="246" height="38" rx="8"/><text class="btn-txt" x="143" y="482">Submit Objective Progress</text>
+    <rect class="btn-danger" x="276" y="458" width="124" height="38" rx="8"/><text class="btn-danger-txt" x="338" y="482">Abandon</text>
+    <text class="cap" x="210" y="540">2b. Secret Mission — Active &amp; Revealed [UC-06 / R04]</text>
+  </g>
+
+  <!-- SCREEN 3: Objective Progress, Proof & Outcome (UC-07 / R05) -->
+  <g transform="translate(48 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">My Area (3)</text>
+    <text class="h2" x="20" y="78">Submit Progress &amp; Proof</text>
+    <text class="muted" x="20" y="98">Hidden Courtyard Trail · Time left: 11:18</text>
+    <rect class="card" x="20" y="114" width="380" height="50" rx="8"/>
+    <text class="h3" x="34" y="137">1. Locate carved stone owl</text>
+    <rect class="pill-ok" x="292" y="126" width="94" height="22" rx="11"/><text class="pill-ok-txt" x="306" y="141">COMPLETED</text>
+    <rect class="card" x="20" y="176" width="380" height="170" rx="8"/>
+    <text class="h3" x="34" y="200">2. Photograph sunlit archways</text>
+    <text class="muted" x="34" y="220">Text note (optional, max 500 chars)</text>
+    <rect class="field" x="34" y="228" width="352" height="44" rx="6"/>
+    <text class="body" x="44" y="254">Captured north archway from courtyard entrance.</text>
+    <text class="muted" x="34" y="290">Image upload (JPEG/PNG/WebP, max 5 MB)</text>
+    <rect class="field" x="34" y="298" width="352" height="34" rx="6"/>
+    <text class="body" x="44" y="320">courtyard_arch_demo.jpg (1.4 MB) ✓</text>
+    <rect class="btn" x="20" y="358" width="380" height="38" rx="8"/><text class="btn-txt" x="210" y="382">Save &amp; Verify Objective</text>
+    <rect class="timer-box" x="20" y="410" width="380" height="84" rx="10"/>
+    <text class="pill-ok-txt" x="34" y="432">COMPLETION PREVIEW · ALL OBJECTIVES VERIFIED</text>
+    <text class="h3" x="34" y="456">Outcome: COMPLETED · Score Awarded: 50 pts</text>
+    <text class="muted" x="34" y="478">Formula: (10 × 3 objectives) + 20 completion bonus</text>
+    <text class="cap" x="210" y="540">3. Progress, Proof &amp; Score [UC-07 / R05]</text>
+  </g>
+
+  <!-- SCREEN 4: Create, Preview & Publish Mission (UC-04/05 / R02) -->
+  <g transform="translate(510 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="315" y="30">Creator</text>
+    <text class="h2" x="20" y="78">Create &amp; Publish Mission</text>
+    <text class="h3" x="20" y="106">Title</text>
+    <rect class="field" x="20" y="114" width="380" height="34" rx="6"/><text class="body" x="32" y="136">Naples Street Art Hunt</text>
+    <text class="h3" x="20" y="168">Category &amp; Mode</text>
+    <rect class="field" x="20" y="176" width="184" height="34" rx="6"/><text class="body" x="32" y="198">Culture ▾</text>
+    <rect class="field" x="216" y="176" width="184" height="34" rx="6"/><text class="body" x="228" y="198">Secret Timed · 30 min</text>
+    <text class="h3" x="20" y="232">Public Presentation</text>
+    <rect class="field" x="20" y="240" width="380" height="54" rx="6"/><text class="body" x="32" y="264">Discover three murals near Via Toledo...</text>
+    <text class="h3" x="20" y="316">Ordered Objectives (2)</text>
+    <rect class="field" x="20" y="324" width="380" height="34" rx="6"/><text class="body" x="32" y="346">1. Find mural by main square [Image proof]</text>
+    <rect class="field" x="20" y="366" width="380" height="34" rx="6"/><text class="body" x="32" y="388">2. Note artist signature [Text proof]</text>
+    <rect class="pill" x="20" y="408" width="118" height="26" rx="13"/><text class="pill-txt" x="34" y="425">+ Add Objective</text>
+    <text class="muted" x="150" y="425">Map Pin: 40.842, 14.248</text>
+    <rect class="btn-sec" x="20" y="448" width="115" height="38" rx="8"/><text class="btn-sec-txt" x="77" y="472">Save Draft</text>
+    <rect class="btn-sec" x="145" y="448" width="120" height="38" rx="8"/><text class="btn-sec-txt" x="205" y="472">Preview</text>
+    <rect class="btn" x="275" y="448" width="125" height="38" rx="8"/><text class="btn-txt" x="337" y="472">Publish</text>
+    <text class="cap" x="210" y="540">4. Create, Preview &amp; Publish [UC-04/05 / R02]</text>
+  </g>
+
+  <!-- SCREEN 5: Personal Area & Live Notifications (UC-08 / R06) -->
+  <g transform="translate(972 672)">
+    <rect class="phone" width="420" height="515" rx="16"/>
+    <path class="hdr" d="M16 0h388a16 16 0 0 1 16 16v34H0V16A16 16 0 0 1 16 0z"/>
+    <text class="brand" x="18" y="31">SideQuest</text>
+    <text class="navlink" x="255" y="30">Explore</text>
+    <text class="navlink" x="315" y="30">My Area (2)</text>
+    <text class="h2" x="20" y="78">My Personal Area</text>
+    <rect class="pill" x="20" y="92" width="130" height="26" rx="13"/><text class="pill-txt" x="36" y="109">Participating (2)</text>
+    <rect class="btn-sec" x="158" y="92" width="116" height="26" rx="13"/><text class="btn-sec-txt" x="216" y="109">Created (1)</text>
+    <rect class="btn-sec" x="282" y="92" width="118" height="26" rx="13"/><text class="btn-sec-txt" x="341" y="109">Alerts (2 new)</text>
+    <rect class="card" x="20" y="132" width="380" height="72" rx="8"/>
+    <text class="h3" x="34" y="156">Hidden Courtyard Trail</text>
+    <rect class="pill-ok" x="285" y="140" width="100" height="22" rx="11"/><text class="pill-ok-txt" x="296" y="155">COMPLETED</text>
+    <text class="muted" x="34" y="180">Score: 50 pts · Finished in 14m 22s</text>
+    <rect class="card" x="20" y="214" width="380" height="72" rx="8"/>
+    <text class="h3" x="34" y="238">Botanical Garden Sketch</text>
+    <rect class="pill-warn" x="300" y="222" width="85" height="22" rx="11"/><text class="pill-warn-txt" x="315" y="237">ACTIVE</text>
+    <text class="muted" x="34" y="262">Standard Mission · 1 of 3 objectives done</text>
+    <text class="h3" x="20" y="314">Live Notifications (SSE · Persisted)</text>
+    <rect class="toast" x="20" y="326" width="380" height="72" rx="8"/>
+    <text class="pill-txt" x="34" y="348">NEW · JUST NOW (LIVE PUSH)</text>
+    <text class="body" x="34" y="368">Mission "Hidden Courtyard Trail" completed! +50 pts.</text>
+    <text class="muted" x="34" y="386">Stored in history · Mark as read</text>
+    <rect class="card" x="20" y="408" width="380" height="66" rx="8"/>
+    <text class="muted" x="34" y="430">READ · 15 MIN AGO</text>
+    <text class="body" x="34" y="450">Secret objectives unlocked for "Hidden Courtyard Trail".</text>
+    <text class="cap" x="210" y="540">5. Personal Area &amp; Live Notifications [UC-08 / R06]</text>
+  </g>
+</svg>

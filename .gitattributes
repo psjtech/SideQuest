@@ -1,0 +1,10 @@
+# Store text files with LF line endings in Git and check them out as LF on
+# every OS, so Mac and Windows produce identical files. Windows CRLF endings
+# would break shell scripts inside Docker containers and create noisy diffs.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.zip binary

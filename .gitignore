@@ -22,3 +22,6 @@ build/
 
 # IDE files
 .vscode/
+# AI tooling (not part of the project)
+.agents/
+skills-lock.json
