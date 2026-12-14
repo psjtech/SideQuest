@@ -49,11 +49,12 @@ export const openapi = {
   openapi: "3.1.0",
   info: {
     title: "SideQuest API",
-    version: "0.5.0",
+    version: "0.6.0",
     description:
       "REST API of SideQuest (Group 2627_019). All routes are under /api. Authentication uses a server-side " +
       "session: log in with POST /auth/login and the HttpOnly cookie `sq.sid` is sent automatically. " +
-      'Errors always have the form {"error": {"code", "message", "details"?}}.',
+      'Errors always have the form {"error": {"code", "message", "details"?}}. ' +
+      "Request bodies are JSON of at most 100 KB: malformed JSON gets 400 BAD_JSON, a larger body 413 PAYLOAD_TOO_LARGE.",
   },
   servers: [{ url: "/api" }],
   components: {

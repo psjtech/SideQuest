@@ -25,3 +25,6 @@ build/
 # AI tooling (not part of the project)
 .agents/
 skills-lock.json
+
+# Delivery archives (built by delivery/make-tw-zip.sh)
+*.zip

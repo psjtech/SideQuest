@@ -103,6 +103,18 @@ describe("exploring missions (R03)", () => {
     expect(res.body.missions.map((m) => m.id)).toEqual([published.id]);
   });
 
+  it("paginates, and still reports the real total on a page past the end", async () => {
+    const alice = await newUser();
+    const word = unique("Pager");
+    for (let i = 0; i < 3; i++) await publishedMission(alice, { title: `${word} ${i}` });
+    const second = await request(app).get("/api/missions").query({ q: word, page_size: 2, page: 2 });
+    expect(second.body.missions).toHaveLength(1);
+    expect(second.body).toMatchObject({ total: 3, total_pages: 2 });
+    const beyond = await request(app).get("/api/missions").query({ q: word, page_size: 2, page: 9 });
+    expect(beyond.body.missions).toEqual([]);
+    expect(beyond.body).toMatchObject({ total: 3, total_pages: 2 });
+  });
+
   it("T-02: search looks at title and presentation, never objectives", async () => {
     const alice = await newUser();
     const titleWord = unique("Tw");

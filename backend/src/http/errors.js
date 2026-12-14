@@ -46,9 +46,18 @@ export function errorHandler(error, req, res, next) {
   if (error instanceof DomainError) {
     return res.status(409).json({ error: { code: error.code, message: error.message } });
   }
-  // Malformed JSON body sent by the client.
+  // Errors from express.json() while reading the request body. They are the
+  // client's fault, so they keep their 4xx status instead of becoming a 500.
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ error: { code: "BAD_JSON", message: "The request body is not valid JSON." } });
+  }
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({ error: { code: "PAYLOAD_TOO_LARGE", message: "The request body is too large (limit 100 KB)." } });
+  }
+  // Other body errors (e.g. an unsupported charset): express.json() marks
+  // them with a 4xx status and `expose`, meaning the message is safe to show.
+  if (error.expose && error.status >= 400 && error.status < 500) {
+    return res.status(error.status).json({ error: { code: "BAD_REQUEST", message: error.message } });
   }
   // Anything else is a bug: log it on the server, but never send the
   // stack trace to the client (NFR-1).

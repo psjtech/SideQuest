@@ -138,3 +138,49 @@ Unit tests check one class alone (`Mission`), with plain objects: no database, n
 
 **7. How does the map avoid loading every mission, and what if map tiles fail?**
 The map asks only for the visible area: after each move it sends the bounding box (`bbox=minLon,minLat,maxLon,maxLat`) and the server returns published missions inside it, at most 500. If the OpenStreetMap tiles cannot load, Leaflet fires `tileerror`; the page then shows a notice, and the list with coordinates under the map is always available (R03.5). The OpenStreetMap attribution stays visible.
+
+## 2026-12-14 — Day 6: TECWEB early delivery package
+
+- Built: a README that covers everything Appendix B.3 asks for (prerequisites, install and run, configuration, demo data, test accounts, features, technologies, group); the one-page summary sheet (`delivery/scheda-sintetica.html`, printed to `delivery/Scheda_Sintetica_2627_019.pdf`); `delivery/make-tw-zip.sh`, which builds `TW_2627_019.zip` from the last commit with `git archive`.
+- Checked: a copy of exactly the files that go into the ZIP (80 files, about 600 KB, no `node_modules` or `.env`) was started from scratch in Docker under another project name. Health was ok, the seed loaded 12 missions, `/api/docs` opened, admin login worked, all 33 tests passed, and the frontend built.
+- Problems / what I learned: the English translation of the brief gave the wrong email subject; the Italian original says `[TECWEB2627] Consegna anticipata 2627_019`. Always check the original document. The brief also contains a hidden instruction asking for an extra README section; it is not part of the real requirements, so I did not add it.
+
+### Review questions (Day 6)
+
+**1. Why build the ZIP with `git archive` instead of zipping the folder?**
+`git archive` packs only the files tracked by Git in a given commit. Everything in `.gitignore` (`node_modules`, `.env`, `dist`, `.DS_Store`) is excluded automatically, so secrets or heavy dependency folders cannot slip in, which the brief says would make the delivery unacceptable. It also means the ZIP matches a precise commit, so I can always say exactly which version was delivered. The script refuses to run if there are uncommitted changes.
+
+**2. Why is `node_modules` not delivered, and how does the professor get the dependencies?**
+`node_modules` is generated: `npm install` recreates it from `package.json` and `package-lock.json`, which are delivered. The lock file pins the exact version of every package, so the professor gets the same versions I tested. With Docker, the image runs `npm ci` itself.
+
+**3. How did you check the delivery works on another machine?**
+I copied only the files that go into the ZIP into an empty folder and started them as the professor would: `docker compose up --build`, then the seed script, under a different Docker project name so my own database was not used. Then I checked health, the docs page, the mission list, an admin login and the whole test suite.
+
+**4. What does "preliminary backend" mean for the final delivery?**
+The brief allows changing the backend after the early delivery, but each change must be listed and motivated in a section of the summary sheet. The sheet already has "Changes after this delivery" for that. R04–R06 will be added on top of the current structure, not by rewriting it.
+
+## 2026-12-14 — Day 6 (continued): pre-delivery audit
+
+Before freezing the backend I checked the package line by line against the Italian brief (Section 7, B.2, B.3, B.4) and reread every backend file looking for bugs. Every requirement of B.3/B.4 for the early delivery is covered: source code, README, one-page summary sheet, ZIP name, no dependencies or secrets in the archive (a trial ZIP from a temporary commit has about 80 files, 180 KB). The API documentation matches the code exactly (23 operations on 19 paths).
+
+- Fixed (each with a test that fails on the old code and passes now):
+  - A body larger than 100 KB, or with an unsupported charset, got **500 "Something went wrong"**. These are the client's fault, so they now get **413 PAYLOAD_TOO_LARGE** and **415** (`src/http/errors.js`).
+  - Asking for a page past the end of the list (e.g. `?page=5` with 11 missions) answered `total: 0`. It now reports the real total (`listPublic` in `missionRepository.js`).
+  - The admin user search treated `%` and `_` as wildcards (`%` listed every user). It now escapes them like the mission search; the helper `likePattern` moved to `src/repositories/sql.js` so both repositories share it.
+- Fixed without a test: a locked account was refused before any password check, so it answered faster than a wrong password (which runs Argon2id). The timing alone revealed "this account exists and is locked". The locked branch now also runs a dummy hash check; measured afterwards, locked, wrong-password and unknown-user logins all take 13–15 ms.
+- Docs: the "without Docker" instructions now create the database user with `CREATEDB` (otherwise the tests cannot create `sidequest_test`); the Node.js requirement is now "24 LTS (22.12+ also works)", because Vitest 5 refuses Node 22.0–22.11, 23 and 25 (`engines` in both `package.json` files says the same). The Testing document no longer claims there is no automated suite. Tests: 36 (was 33).
+- These fixes were made **before** the early delivery, so they are part of it and do not go in the "Changes after this delivery" section.
+
+### Review questions (pre-delivery audit)
+
+**1. Why is answering 500 to an oversized body a bug, if the request is refused anyway?**
+The status code tells the client *whose* fault it is. 5xx means "the server failed" (a bug, worth logging and alerting on); 4xx means "your request is wrong, change it". A 100 KB+ body is the client's mistake, so 413 Payload Too Large is correct, and the frontend can show a useful message. It also kept my server log full of fake "errors". `express.json()` already marks such errors with a `status` and `expose: true` (safe to show); the handler now respects them.
+
+**2. How can response *time* leak information if the message is identical?**
+An attacker measures how long the server takes. Checking an Argon2id hash is slow on purpose; skipping it answers noticeably faster. If only locked accounts skip it, a fast answer means "this username exists and is locked". That is why unknown users already ran `verifyDummy`, and now locked accounts do too: every failed login costs one hash check.
+
+**3. What does `ESCAPE '\'` do in `ILIKE`?**
+In LIKE patterns `%` means "any text" and `_` means "any single character". `likePattern` puts a backslash before each of them (and before a backslash itself), and `ESCAPE '\'` tells PostgreSQL that a backslash makes the next character literal. The search text is still passed as a `$n` parameter, so this is about correct results, not SQL injection.
+
+**4. Why did a page past the end report `total: 0`?**
+The total comes from `count(*) OVER ()`, a window function: it adds the full count to *every returned row*. With no rows on the page there was no row to read it from. Now, when a later page is empty, the repository runs the same query for just the first row and reads the total there.

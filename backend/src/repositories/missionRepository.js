@@ -1,4 +1,5 @@
 import { pool } from "../db/pool.js";
+import { likePattern } from "./sql.js";
 
 // SQL for missions and objectives. Every function takes `db` first: either
 // the pool, or a client inside a transaction (withTransaction).
@@ -19,7 +20,10 @@ function values(d) {
   ];
 }
 
-// SQL expression for the viewer's availability status of mission "m".
+// SQL expression for the viewer's availability status of mission "m" (R03.3),
+// in the SRS order: Withdrawn; Already Active (the viewer has an active
+// instance); Completed; else Available. viewerParam is the viewer's id, or
+// NULL for a visitor (then EXISTS is always false).
 function availabilitySql(viewerParam) {
   return `CASE
     WHEN m.status = 'withdrawn' THEN 'withdrawn'
@@ -28,12 +32,6 @@ function availabilitySql(viewerParam) {
     WHEN EXISTS (SELECT 1 FROM mission_instance i WHERE i.mission_id = m.id
                  AND i.user_id = ${viewerParam}::uuid AND i.state = 'completed') THEN 'completed'
     ELSE 'available' END`;
-}
-
-// The search text is used inside ILIKE '%...%'. Escape % and _ so a user
-// typing "100%" searches for that text instead of using it as a wildcard.
-function likePattern(q) {
-  return `%${q.replace(/[\\%_]/g, (ch) => "\\" + ch)}%`;
 }
 
 export const missionRepository = {
@@ -101,16 +99,12 @@ export const missionRepository = {
     await db.query("DELETE FROM mission WHERE id = $1", [id]); // objectives cascade
   },
 
-  // R03.3: the viewer's availability status, in the SRS order: Withdrawn;
-  // Already Active (viewer has an active instance); Completed; else Available.
-  // $1 is the viewer's id, or NULL for a visitor (then EXISTS is always false).
-
   // R03.1–R03.4, R03.6: one page of the public list.
   // - only published/withdrawn missions of ACTIVE creators (never drafts);
   // - keyword search in title and presentation only, never objectives (R03.2);
   // - withdrawn missions only when the "withdrawn" status filter is chosen.
   async listPublic({ viewerId, q, categoryId, mode, status, limit, offset }) {
-    const { rows } = await pool.query(
+    const page = (pageLimit, pageOffset) => pool.query(
       `WITH listed AS (
          SELECT m.id, m.title, m.presentation, m.mode, m.duration_minutes,
                 m.latitude, m.longitude, m.min_completed_missions,
@@ -132,9 +126,17 @@ export const missionRepository = {
        WHERE CASE WHEN $6::text IS NULL THEN availability <> 'withdrawn' ELSE availability = $6 END
        ORDER BY created_at DESC, id
        LIMIT $7 OFFSET $8`,
-      [viewerId, q, likePattern(q), categoryId, mode, status, limit, offset],
+      [viewerId, q, likePattern(q), categoryId, mode, status, pageLimit, pageOffset],
     );
-    return { rows, total: rows.length ? Number(rows[0].total) : 0 };
+    const totalOf = (rows) => (rows.length ? Number(rows[0].total) : 0);
+
+    const { rows } = await page(limit, offset);
+    // The total (count(*) OVER ()) travels on every returned row. A page past
+    // the end has no rows, so read the total from the first row of the list.
+    if (rows.length === 0 && offset > 0) {
+      return { rows, total: totalOf((await page(1, 0)).rows) };
+    }
+    return { rows, total: totalOf(rows) };
   },
 
   // R03.5: published missions with a location inside the visible map area.

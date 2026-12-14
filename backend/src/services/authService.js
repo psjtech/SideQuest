@@ -34,6 +34,9 @@ export const authService = {
       throw invalidCredentials();
     }
     if (await userRepository.isLocked(user.id)) {
+      // Still spend the time of a password check, so a locked account
+      // answers as slowly as a wrong password and the timing reveals nothing.
+      await verifyDummy(password);
       throw invalidCredentials();
     }
     if (!(await verifyPassword(user.password_hash, password))) {

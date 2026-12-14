@@ -73,4 +73,27 @@ describe("administration (R01.5, R01.7)", () => {
     await admin.agent.patch(`/api/admin/users/${target.user.id}`).send({ active: false });
     expect((await target.agent.get("/api/me")).status).toBe(401);
   });
+
+  it("treats % and _ in the user search as plain text, not wildcards", async () => {
+    const admin = await newUser({ admin: true });
+    await newUser();
+    const percent = await admin.agent.get("/api/admin/users").query({ q: "%" });
+    expect(percent.body.users).toEqual([]);
+    const underscore = await admin.agent.get("/api/admin/users").query({ q: "_" });
+    expect(underscore.body.users.every((u) => u.username.includes("_") || u.email.includes("_"))).toBe(true);
+  });
+});
+
+describe("HTTP errors", () => {
+  it("answers a malformed or oversized body with 400/413, never 500", async () => {
+    const malformed = await request(app).post("/api/auth/login")
+      .set("Content-Type", "application/json").send("{not json");
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.error.code).toBe("BAD_JSON");
+
+    const oversized = await request(app).post("/api/auth/login")
+      .send({ login: "x", password: "y".repeat(120 * 1024) });
+    expect(oversized.status).toBe(413);
+    expect(oversized.body.error.code).toBe("PAYLOAD_TOO_LARGE");
+  });
 });

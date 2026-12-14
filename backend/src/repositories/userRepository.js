@@ -1,4 +1,5 @@
 import { pool } from "../db/pool.js";
+import { likePattern } from "./sql.js";
 
 // All SQL about users lives here. Values are always passed as $1, $2 ...
 // parameters, never glued into the SQL string, which prevents SQL injection.
@@ -60,14 +61,14 @@ export const userRepository = {
   },
 
   // R01.5: admin search by username, email or display name.
-  // ILIKE = case-insensitive LIKE; % matches anything.
+  // ILIKE = case-insensitive LIKE; likePattern escapes % and _ in the text.
   async search(query) {
     const { rows } = await pool.query(
       `SELECT ${columns} FROM app_user
-       WHERE $1 = '' OR username ILIKE '%' || $1 || '%'
-             OR email ILIKE '%' || $1 || '%' OR display_name ILIKE '%' || $1 || '%'
+       WHERE $1 = '' OR username ILIKE $2 ESCAPE '\\'
+             OR email ILIKE $2 ESCAPE '\\' OR display_name ILIKE $2 ESCAPE '\\'
        ORDER BY created_at DESC LIMIT 100`,
-      [query],
+      [query, likePattern(query)],
     );
     return rows;
   },
