@@ -114,9 +114,9 @@ Populate this table with evidence after implementation. For group 2627_019's req
 
 | Professor ID | Approved requirement summary | Design section | Test ID(s) | Status / evidence |
 |---|---|---|---|---|
-| R01 | Account, login, profile, administration | System Design §5, §8 | T-21, T-26, T-27 | Planned; unverified |
-| R02 | Create, edit, publish, withdraw missions | Software Design §3–4 | T-05–T-07, T-19, T-25 | Planned; unverified |
-| R03 | Explore, search, filter, map | System Design §5 | T-01–T-04, T-10, T-24 | Planned; unverified |
+| R01 | Account, login, profile, administration | System Design §5, §8 | T-21, T-26, T-27 | Automated API tests pass (`backend/tests/api/auth.test.js`, 9 tests); UI checked manually |
+| R02 | Create, edit, publish, withdraw missions | Software Design §3–4 | T-05–T-07, T-19, T-25 | Automated: T-05, T-06, T-07, T-19, T-25 pass (`tests/api/missions.test.js`) and `Mission` unit tests (`tests/unit/Mission.test.js`, 11 tests); T-25 race not yet tested |
+| R03 | Explore, search, filter, map | System Design §5 | T-01–T-04, T-10, T-24 | Automated: T-01–T-04, R03.5 map bbox, R03.6 pass; T-10, T-24 and map tile failure not yet tested |
 | R04 | Acceptance and timed missions | Software Design §4–5 | T-08, T-09, T-12–T-16, T-18 | Planned; unverified |
 | R05 | Progress, proof, completion, scoring | Software Design §5 | T-11, T-13, T-17, T-23, T-28 | Planned; unverified |
 | R06 | Personal area and notifications | System Design §3, §5 | T-22, T-29 | Planned; unverified |

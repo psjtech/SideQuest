@@ -2,7 +2,9 @@ import { useState } from "react";
 import { NavLink, Navigate, Route, Routes } from "react-router";
 import { useAuth } from "./auth.jsx";
 import { ApiPanel } from "./components/ApiPanel.jsx";
-import { HomePage } from "./pages/HomePage.jsx";
+import { ExplorePage } from "./pages/ExplorePage.jsx";
+import { MapPage } from "./pages/MapPage.jsx";
+import { StatusFooter } from "./components/StatusFooter.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
 import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { ProfilePage } from "./pages/ProfilePage.jsx";
@@ -23,6 +25,8 @@ export function App() {
       <header className="topbar">
         <NavLink to="/" className="brand">SideQuest</NavLink>
         <nav>
+          <NavLink to="/" end>Explore</NavLink>
+          <NavLink to="/map">Map</NavLink>
           {user ? (
             <>
               <NavLink to="/my/missions">My missions</NavLink>
@@ -49,7 +53,8 @@ export function App() {
           <p className="muted">Loading…</p>
         ) : (
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<ExplorePage />} />
+            <Route path="/map" element={<MapPage />} />
             <Route path="/login" element={user ? <Navigate to="/profile" /> : <LoginPage />} />
             <Route path="/register" element={user ? <Navigate to="/profile" /> : <RegisterPage />} />
             <Route path="/profile" element={user ? <ProfilePage /> : <Navigate to="/login" />} />
@@ -64,6 +69,7 @@ export function App() {
             <Route path="*" element={<p>Page not found.</p>} />
           </Routes>
         )}
+        <StatusFooter />
       </main>
 
       {panelOpen && <ApiPanel />}

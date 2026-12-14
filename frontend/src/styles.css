@@ -113,3 +113,21 @@ fieldset.field legend { font-weight: 600; font-size: .9rem; margin-bottom: .3rem
 .owner-bar { border-left: 4px solid var(--accent); }
 .owner-bar p { margin-top: 0; }
 @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+
+.mission-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.mission-card h2 { font-size: 1.1rem; margin: .2rem 0 .4rem; }
+.mission-card h2 a { color: var(--text); text-decoration: none; }
+.mission-card h2 a:hover { text-decoration: underline; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 .5rem; }
+.small-text { font-size: .85rem; margin: 0; }
+.filters .row:last-child { margin-bottom: 0; align-items: center; gap: 1rem; }
+.filters label { font-size: .9rem; color: var(--muted); }
+.pager { justify-content: center; align-items: center; }
+.tag.status-active { background: #fff1d6; color: #8a5a00; }
+.tag.status-completed { background: #dff3e4; color: #1d6b35; }
+.map { height: 60vh; min-height: 320px; border-radius: 10px; border: 1px solid var(--line); }
+.dot { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; vertical-align: middle; }
+.dot.standard { background: #1f6f5c; } .dot.secret_timed { background: #2c2a4a; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.plain-list li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.footer { margin-top: 3rem; font-size: .85rem; }

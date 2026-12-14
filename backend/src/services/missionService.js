@@ -31,6 +31,30 @@ async function assertCategoryUsable(db, categoryId) {
   }
 }
 
+// A list entry. Built only from columns that are public for every mission:
+// the query does not even read objective descriptions, only their count (R03.4).
+function toListItem(r) {
+  return {
+    id: r.id,
+    title: r.title,
+    presentation: r.presentation,
+    category: { id: r.category_id, name: r.category_name },
+    mode: r.mode,
+    duration_minutes: r.duration_minutes,
+    location: r.latitude === null ? null : { latitude: r.latitude, longitude: r.longitude },
+    conditions: {
+      min_completed_missions: r.min_completed_missions,
+      min_account_age_days: r.min_account_age_days,
+      note: r.conditions_note,
+    },
+    objective_count: r.objective_count,
+    status: r.status,
+    availability: r.availability,
+    creator: { username: r.creator_username, display_name: r.creator_display_name },
+    created_at: r.created_at,
+  };
+}
+
 export const missionService = {
   // R02.1: a new mission always starts as a draft owned by its creator.
   async create(user, data) {
@@ -45,14 +69,49 @@ export const missionService = {
 
   // Creator: full view. Everyone else: the public summary, and only for
   // published or withdrawn missions of active creators (R03.4, R03.6).
+  // Both include the viewer's availability status (R03.3).
   async get(viewer, id) {
     const mission = await load(pool, id);
     if (!mission) throw AppError.notFound("Mission not found");
-    if (viewer && mission.creatorId === viewer.id) return mission.ownerView();
-    if (mission.status === "draft" || !mission.creator.active) {
+    const isOwner = viewer && mission.creatorId === viewer.id;
+    if (!isOwner && (mission.status === "draft" || !mission.creator.active)) {
       throw AppError.notFound("Mission not found");
     }
-    return mission.publicSummary();
+    const availability = await missionRepository.availabilityFor(id, viewer?.id ?? null);
+    const view = isOwner ? mission.ownerView() : mission.publicSummary();
+    return { ...view, availability };
+  },
+
+  // R03.1–R03.4: one page of the public list, with the viewer's status.
+  async list(viewer, { q, category, mode, status, page, pageSize }) {
+    const { rows, total } = await missionRepository.listPublic({
+      viewerId: viewer?.id ?? null,
+      q,
+      categoryId: category ?? null,
+      mode: mode ?? null,
+      status: status ?? null,
+      limit: pageSize,
+      offset: (page - 1) * pageSize,
+    });
+    return {
+      missions: rows.map(toListItem),
+      page,
+      page_size: pageSize,
+      total,
+      total_pages: Math.ceil(total / pageSize),
+    };
+  },
+
+  // R03.5
+  async map(bbox) {
+    const rows = await missionRepository.listForMap(bbox);
+    return rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      mode: r.mode,
+      category: r.category_name,
+      location: { latitude: r.latitude, longitude: r.longitude },
+    }));
   },
 
   // R02.3 + R02.4: the row lock (FOR UPDATE) makes the "not yet accepted"

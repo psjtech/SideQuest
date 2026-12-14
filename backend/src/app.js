@@ -1,4 +1,6 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { openapi } from "./http/openapi.js";
 import { healthRouter } from "./routes/health.js";
 import { authRouter } from "./routes/auth.js";
 import { meRouter } from "./routes/me.js";
@@ -18,6 +20,10 @@ export function createApp() {
 
   app.get("/", (req, res) => res.json({ name: "SideQuest API", docs: "/api/docs" }));
   app.use(sessionMiddleware);                // loads req.session from the cookie
+
+  // API documentation (OpenAPI): interactive page and raw JSON.
+  app.get("/api/openapi.json", (req, res) => res.json(openapi));
+  app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: "SideQuest API" }));
 
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);

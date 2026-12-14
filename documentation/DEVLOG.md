@@ -109,3 +109,32 @@ It is the simplest way to apply adds, removals and reordering at once. It would 
 
 **7. Why can a draft be deleted but a published mission only withdrawn?**
 Once published, other people may have accepted it; their instances, progress and scores refer to it (foreign keys), so deleting would destroy their history. Withdrawal keeps the data, stops new acceptances, lets active participants finish, and notifies them (R02.7). It is irreversible, so a creator cannot use withdraw and republish to bypass the edit lock.
+
+## 2026-12-14 — Day 5: exploration (R03), seed data, API docs, tests
+
+- Built: `GET /api/missions` (search, category/mode/status filters, pages), `GET /api/missions/map?bbox=`, the viewer's availability status on list and detail, a seed script (admin, alice, bruno, chiara, 12 Naples missions), the OpenAPI description served at `/api/docs`, and 33 automated tests (Vitest + supertest): 11 unit tests for `Mission`, 22 API tests. Pages: Explore (filters kept in the URL, pagination) and Map (Leaflet + OpenStreetMap, with a list fallback).
+- Why: the API tests run on a separate `sidequest_test` database that is emptied at the start, so they are repeatable and never touch demo data. Filters in the URL make a search shareable and keep the Back button working.
+- Problems / what I learned: npm blocked an install script from `@scarf/scarf` (usage tracking inside swagger-ui); I denied it in `allowScripts`. In ILIKE search, `%` and `_` are wildcards, so user input must be escaped. In map popups, mission titles are inserted with `textContent`, never as HTML, to prevent XSS.
+
+### Review questions (Day 5)
+
+**1. How is the availability status computed, and why on the server?**
+In SQL, for each mission and the current viewer, in the SRS order (R03.3): if the mission is withdrawn → Withdrawn; else if the viewer has an active instance → Already active; else if they completed it → Completed; else Available. For visitors the viewer id is NULL, so only Available or Withdrawn are possible. It must be on the server because it depends on data the browser does not have (other instances), and because the status filter has to work with pagination: filtering in the browser would only see the current page.
+
+**2. Why does search not look at objective descriptions (R03.2)?**
+Because objectives of secret missions are hidden. If search included them, someone could discover a hidden objective by searching words and seeing which mission matches. The list query does not even read objective descriptions, only their count (`objective_count`).
+
+**3. What are the `%` and `_` problem in search, and SQL injection?**
+Two different things. SQL injection is prevented because the search text is always a parameter (`$3`), never glued into the SQL string. Separately, in `ILIKE` the characters `%` and `_` mean "anything" and "any one character": a user searching `100%` would match more than intended. `likePattern()` escapes them, and the query declares `ESCAPE '\'`.
+
+**4. How does pagination work?**
+`LIMIT page_size OFFSET (page − 1) × page_size`, with `page_size` 12 by default and at most 50, so nobody can request the whole table at once. The total number of matches comes from `count(*) OVER ()`, a window function that counts all filtered rows in the same query, so the client can show "Page 2 of 4". Order is `created_at DESC, id`: the id makes the order stable when two missions have the same time.
+
+**5. Why does the API test suite use its own database?**
+Tests must be repeatable: the same tests on the same starting data give the same result. The global setup creates `sidequest_test` if needed, runs the migrations, and empties the user tables (`TRUNCATE … CASCADE`). Demo data in the `sidequest` database is never touched, and every test creates its own users with unique names, so tests do not depend on each other.
+
+**6. Difference between the unit tests and the API tests?**
+Unit tests check one class alone (`Mission`), with plain objects: no database, no HTTP, they run in milliseconds and point straight at a broken rule. API tests send real HTTP requests to the whole app (routes, validation, sessions, services, SQL, constraints) on a real database: they prove the pieces work together, e.g. that another user really gets 404 for a draft.
+
+**7. How does the map avoid loading every mission, and what if map tiles fail?**
+The map asks only for the visible area: after each move it sends the bounding box (`bbox=minLon,minLat,maxLon,maxLat`) and the server returns published missions inside it, at most 500. If the OpenStreetMap tiles cannot load, Leaflet fires `tileerror`; the page then shows a notice, and the list with coordinates under the map is always available (R03.5). The OpenStreetMap attribution stays visible.

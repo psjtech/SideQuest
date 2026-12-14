@@ -14,7 +14,7 @@ The submitted SRS is the requirements baseline: [`documentation/Software-Enginee
 | Path | Contents |
 |---|---|
 | `backend/` | Express 5 API in JavaScript (ES modules, classes) + PostgreSQL |
-| `frontend/` | SPA (not created yet) |
+| `frontend/` | React + Vite single-page app (Leaflet map) |
 | `documentation/Software-Engineering/` | SRS, System Design, Software Design, Testing chapters |
 | `documentation/ROADMAP.md` | Implementation plan and milestones |
 
@@ -55,6 +55,37 @@ Then open http://localhost:5001/api/health in a browser.
 4. Open http://localhost:5001/api/health. It should show `"database":"ok"`.
 
 The `.env` file is not committed, so create it on each machine.
+
+### Demo data
+
+Creates the administrator, 3 users and 12 missions around Naples (10 published, 1 draft, 1 withdrawn). Safe to run again.
+
+```bash
+docker compose exec backend node src/db/seed.js   # with Docker
+npm run seed                                      # without Docker, inside backend/
+```
+
+| Username | Password | Role |
+|---|---|---|
+| admin | Admin-pass1 | Administrator |
+| alice | Alice-pass1 | User |
+| bruno | Bruno-pass1 | User |
+| chiara | Chiara-pass1 | User |
+
+These are development passwords only.
+
+### API documentation
+
+With the backend running: **http://localhost:5001/api/docs** (interactive, OpenAPI 3.1). The raw description is at `/api/openapi.json`.
+
+### Tests
+
+The API tests use a separate database, `sidequest_test`, created automatically; demo data is never touched. PostgreSQL must be reachable on localhost:5432 (with Docker it is).
+
+```bash
+cd backend
+npm test
+```
 
 ### Administrator account
 

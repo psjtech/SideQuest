@@ -11,7 +11,13 @@ const PgStore = connectPgSimple(session);
 export const sessionMiddleware = session({
   name: "sq.sid",
   secret: config.sessionSecret,           // signs the cookie so it can't be forged
-  store: new PgStore({ pool, tableName: "session" }),
+  // Expired sessions are deleted every 15 minutes (not during tests, where
+  // the timer would keep the test process alive).
+  store: new PgStore({
+    pool,
+    tableName: "session",
+    pruneSessionInterval: process.env.NODE_ENV === "test" ? false : 15 * 60,
+  }),
   resave: false,                          // don't rewrite unchanged sessions
   saveUninitialized: false,               // no cookie until someone logs in
   cookie: {

@@ -19,6 +19,23 @@ function values(d) {
   ];
 }
 
+// SQL expression for the viewer's availability status of mission "m".
+function availabilitySql(viewerParam) {
+  return `CASE
+    WHEN m.status = 'withdrawn' THEN 'withdrawn'
+    WHEN EXISTS (SELECT 1 FROM mission_instance i WHERE i.mission_id = m.id
+                 AND i.user_id = ${viewerParam}::uuid AND i.state = 'active') THEN 'active'
+    WHEN EXISTS (SELECT 1 FROM mission_instance i WHERE i.mission_id = m.id
+                 AND i.user_id = ${viewerParam}::uuid AND i.state = 'completed') THEN 'completed'
+    ELSE 'available' END`;
+}
+
+// The search text is used inside ILIKE '%...%'. Escape % and _ so a user
+// typing "100%" searches for that text instead of using it as a wildcard.
+function likePattern(q) {
+  return `%${q.replace(/[\\%_]/g, (ch) => "\\" + ch)}%`;
+}
+
 export const missionRepository = {
   // forUpdate: lock the mission row until the transaction ends, so two
   // requests (e.g. an edit and an acceptance) cannot change it at the same
@@ -82,6 +99,65 @@ export const missionRepository = {
 
   async remove(db, id) {
     await db.query("DELETE FROM mission WHERE id = $1", [id]); // objectives cascade
+  },
+
+  // R03.3: the viewer's availability status, in the SRS order: Withdrawn;
+  // Already Active (viewer has an active instance); Completed; else Available.
+  // $1 is the viewer's id, or NULL for a visitor (then EXISTS is always false).
+
+  // R03.1–R03.4, R03.6: one page of the public list.
+  // - only published/withdrawn missions of ACTIVE creators (never drafts);
+  // - keyword search in title and presentation only, never objectives (R03.2);
+  // - withdrawn missions only when the "withdrawn" status filter is chosen.
+  async listPublic({ viewerId, q, categoryId, mode, status, limit, offset }) {
+    const { rows } = await pool.query(
+      `WITH listed AS (
+         SELECT m.id, m.title, m.presentation, m.mode, m.duration_minutes,
+                m.latitude, m.longitude, m.min_completed_missions,
+                m.min_account_age_days, m.conditions_note, m.status, m.created_at,
+                m.category_id, c.name AS category_name,
+                u.username AS creator_username, u.display_name AS creator_display_name,
+                (SELECT count(*) FROM objective o WHERE o.mission_id = m.id)::int AS objective_count,
+                ${availabilitySql("$1")} AS availability
+         FROM mission m
+         JOIN category c ON c.id = m.category_id
+         JOIN app_user u ON u.id = m.creator_id
+         WHERE u.active
+           AND m.status IN ('published', 'withdrawn')
+           AND ($2 = '' OR m.title ILIKE $3 ESCAPE '\\' OR m.presentation ILIKE $3 ESCAPE '\\')
+           AND ($4::uuid IS NULL OR m.category_id = $4)
+           AND ($5::text IS NULL OR m.mode = $5)
+       )
+       SELECT *, count(*) OVER () AS total FROM listed
+       WHERE CASE WHEN $6::text IS NULL THEN availability <> 'withdrawn' ELSE availability = $6 END
+       ORDER BY created_at DESC, id
+       LIMIT $7 OFFSET $8`,
+      [viewerId, q, likePattern(q), categoryId, mode, status, limit, offset],
+    );
+    return { rows, total: rows.length ? Number(rows[0].total) : 0 };
+  },
+
+  // R03.5: published missions with a location inside the visible map area.
+  async listForMap({ minLon, minLat, maxLon, maxLat }) {
+    const { rows } = await pool.query(
+      `SELECT m.id, m.title, m.mode, m.latitude, m.longitude, c.name AS category_name
+       FROM mission m
+       JOIN category c ON c.id = m.category_id
+       JOIN app_user u ON u.id = m.creator_id
+       WHERE u.active AND m.status = 'published' AND m.latitude IS NOT NULL
+         AND m.longitude BETWEEN $1 AND $3 AND m.latitude BETWEEN $2 AND $4
+       ORDER BY m.created_at DESC LIMIT 500`,
+      [minLon, minLat, maxLon, maxLat],
+    );
+    return rows;
+  },
+
+  async availabilityFor(missionId, viewerId) {
+    const { rows } = await pool.query(
+      `SELECT ${availabilitySql("$2")} AS availability FROM mission m WHERE m.id = $1`,
+      [missionId, viewerId],
+    );
+    return rows[0]?.availability;
   },
 
   // R06.1 (basic version): the creator's own missions, newest change first.

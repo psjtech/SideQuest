@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAuth, optionalAuth } from "../http/requireAuth.js";
 import { validateBody } from "../http/validate.js";
 import { parseId } from "../http/schemas.js";
+import { AppError } from "../http/errors.js";
 import { missionService } from "../services/missionService.js";
 
 export const missionsRouter = Router();
@@ -42,6 +43,46 @@ const missionSchema = z.object({
 });
 
 const id = (req) => parseId(req.params.id);
+
+// Query parameters arrive as text, so numbers are converted (z.coerce).
+// Unknown filter values are refused with 422 rather than ignored.
+const listQuery = z.object({
+  q: z.string().trim().max(100).default(""),
+  category: z.uuid("Unknown category").optional(),
+  mode: z.enum(["standard", "secret_timed"]).optional(),
+  status: z.enum(["available", "active", "completed", "withdrawn"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  page_size: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+function parseQuery(schema, query) {
+  const result = schema.safeParse(query);
+  if (!result.success) {
+    throw AppError.badRequest("Invalid query parameters", {
+      fields: result.error.issues.map((i) => ({ field: i.path.join("."), message: i.message })),
+    });
+  }
+  return result.data;
+}
+
+// GET /api/missions?q=&category=&mode=&status=&page=&page_size=  (R03.1–R03.4)
+missionsRouter.get("/", optionalAuth, async (req, res) => {
+  const { page_size: pageSize, ...filters } = parseQuery(listQuery, req.query);
+  res.json(await missionService.list(req.user, { ...filters, pageSize }));
+});
+
+// GET /api/missions/map?bbox=minLon,minLat,maxLon,maxLat  (R03.5)
+// Must be declared before "/:id", or Express would treat "map" as an id.
+const bboxQuery = z.object({
+  bbox: z.string().transform((s) => s.split(",").map(Number)).pipe(
+    z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90),
+             z.number().min(-180).max(180), z.number().min(-90).max(90)], "bbox = minLon,minLat,maxLon,maxLat"),
+  ),
+});
+missionsRouter.get("/map", async (req, res) => {
+  const [minLon, minLat, maxLon, maxLat] = parseQuery(bboxQuery, req.query).bbox;
+  res.json({ missions: await missionService.map({ minLon, minLat, maxLon, maxLat }) });
+});
 
 // POST /api/missions: create a draft (R02.1)
 missionsRouter.post("/", requireAuth, validateBody(missionSchema), async (req, res) => {
