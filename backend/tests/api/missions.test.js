@@ -158,5 +158,8 @@ describe("exploring missions (R03)", () => {
     expect(inside.body.missions.map((m) => m.id)).toContain(mission.id);
     const outside = await request(app).get("/api/missions/map").query({ bbox: "0,0,1,1" });
     expect(outside.body.missions.map((m) => m.id)).not.toContain(mission.id);
+    for (const bad of ["abc", "1,2,3", "0,200,1,1"]) {
+      expect((await request(app).get("/api/missions/map").query({ bbox: bad })).status).toBe(422);
+    }
   });
 });

@@ -184,3 +184,30 @@ In LIKE patterns `%` means "any text" and `_` means "any single character". `lik
 
 **4. Why did a page past the end report `total: 0`?**
 The total comes from `count(*) OVER ()`, a window function: it adds the full count to *every returned row*. With no rows on the page there was no row to read it from. Now, when a later page is empty, the repository runs the same query for just the first row and reads the total there.
+
+## 2026-12-14 — Day 6 (continued): simplification pass
+
+Goal: no clever code for simple tasks. I reread every file and rewrote the 8 spots that were harder to read than necessary. **Behaviour is unchanged**: all 36 tests pass, the map test now also checks bad `bbox` values (`abc`, `1,2,3`, latitude 200 → 422), and Explore, a standard mission, a secret mission and the Map were checked in the browser.
+
+| File | Before | After |
+|---|---|---|
+| `domain/Mission.js` `publicSummary()` | `...(isSecret() ? {} : { objectives })` spread trick | build the object, then `if (!this.isSecret()) summary.objectives = …` |
+| `repositories/missionRepository.js` | `availabilitySql("$1")`, a function that generated SQL with a parameter name | a constant; the viewer's id is always `$1` |
+| `repositories/missionRepository.js` `listPublic` | `page()` and `totalOf()` helper closures | `sql` + `filters`, then two plain steps: read the page; if it is empty, read the total from the first row |
+| `routes/missions.js` map `bbox` | zod `transform → pipe → tuple` chain | a small `parseBbox()` function with an explicit `if` |
+| `pages/MapPage.jsx` | one line clamping with `i % 2 ? -90 : -180` | `clamp(value, limit)` called four times, by name |
+| `pages/MissionFormPage.jsx` | a ternary that called two different setters | an `if / else` |
+| `components/MissionSummary.jsx` | three nested ternaries for the conditions text | build a `conditions` list, show it or "None" |
+| `components/MissionActions.jsx` | `!mission.locked && !(mission.acceptance_count > 0)` | `mission.acceptance_count === 0` (the same rule as the server) |
+| `pages/AdminPage.jsx` | loaded categories by running an empty action, `run(async () => {})` | a plain `reload()` function |
+
+### Review questions (simplification)
+
+**1. If the code worked, why change it?**
+In the discussion I must explain any line. Code that needs a puzzle to read is a risk even when it is correct. A rewrite that keeps behaviour is safe only because the tests prove nothing changed: I ran them before and after.
+
+**2. Why is `if (…) summary.objectives = …` better than the spread?**
+Both produce the same JSON. The `if` says the rule in plain words: "only non-secret missions get their objectives". That rule is the most important security rule of R03.4, so it should be the easiest line to read.
+
+**3. Why write `parseBbox` by hand instead of using zod like elsewhere?**
+zod is good for objects with named fields. A comma-separated string needed a transform, a pipe and a tuple, three concepts for one check. The function splits the string, converts four numbers and checks their ranges; `NaN` fails every comparison, so text like `abc` is refused automatically.

@@ -14,7 +14,8 @@ export function MissionActions({ mission, onChange, onError }) {
       onError?.(e.message);
     }
   }
-  const editable = mission.status !== "withdrawn" && !mission.locked && !(mission.acceptance_count > 0);
+  // Same rule as the server (R02.3): not withdrawn, and nobody has accepted it yet.
+  const editable = mission.status !== "withdrawn" && mission.acceptance_count === 0;
 
   return (
     <div className="actions">

@@ -26,10 +26,14 @@ export function MapPage() {
     const markers = L.layerGroup().addTo(map);
 
     async function load() {
+      // The visible area. When zoomed far out, Leaflet can report values past
+      // ±180 / ±90, which the API refuses, so they are capped first.
       const b = map.getBounds();
-      const bbox = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()]
-        .map((n, i) => Math.max(i % 2 ? -90 : -180, Math.min(i % 2 ? 90 : 180, n)).toFixed(5))
-        .join(",");
+      const clamp = (n, limit) => Math.max(-limit, Math.min(limit, n)).toFixed(5);
+      const bbox = [
+        clamp(b.getWest(), 180), clamp(b.getSouth(), 90),
+        clamp(b.getEast(), 180), clamp(b.getNorth(), 90),
+      ].join(",");
       try {
         const data = await api(`/missions/map?bbox=${bbox}`);
         setMissions(data.missions);

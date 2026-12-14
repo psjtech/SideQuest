@@ -22,17 +22,15 @@ function values(d) {
 
 // SQL expression for the viewer's availability status of mission "m" (R03.3),
 // in the SRS order: Withdrawn; Already Active (the viewer has an active
-// instance); Completed; else Available. viewerParam is the viewer's id, or
-// NULL for a visitor (then EXISTS is always false).
-function availabilitySql(viewerParam) {
-  return `CASE
+// instance); Completed; else Available. Queries that use it must pass the
+// viewer's id as $1, or NULL for a visitor (then EXISTS is always false).
+const availabilitySql = `CASE
     WHEN m.status = 'withdrawn' THEN 'withdrawn'
     WHEN EXISTS (SELECT 1 FROM mission_instance i WHERE i.mission_id = m.id
-                 AND i.user_id = ${viewerParam}::uuid AND i.state = 'active') THEN 'active'
+                 AND i.user_id = $1::uuid AND i.state = 'active') THEN 'active'
     WHEN EXISTS (SELECT 1 FROM mission_instance i WHERE i.mission_id = m.id
-                 AND i.user_id = ${viewerParam}::uuid AND i.state = 'completed') THEN 'completed'
+                 AND i.user_id = $1::uuid AND i.state = 'completed') THEN 'completed'
     ELSE 'available' END`;
-}
 
 export const missionRepository = {
   // forUpdate: lock the mission row until the transaction ends, so two
@@ -104,15 +102,14 @@ export const missionRepository = {
   // - keyword search in title and presentation only, never objectives (R03.2);
   // - withdrawn missions only when the "withdrawn" status filter is chosen.
   async listPublic({ viewerId, q, categoryId, mode, status, limit, offset }) {
-    const page = (pageLimit, pageOffset) => pool.query(
-      `WITH listed AS (
+    const sql = `WITH listed AS (
          SELECT m.id, m.title, m.presentation, m.mode, m.duration_minutes,
                 m.latitude, m.longitude, m.min_completed_missions,
                 m.min_account_age_days, m.conditions_note, m.status, m.created_at,
                 m.category_id, c.name AS category_name,
                 u.username AS creator_username, u.display_name AS creator_display_name,
                 (SELECT count(*) FROM objective o WHERE o.mission_id = m.id)::int AS objective_count,
-                ${availabilitySql("$1")} AS availability
+                ${availabilitySql} AS availability
          FROM mission m
          JOIN category c ON c.id = m.category_id
          JOIN app_user u ON u.id = m.creator_id
@@ -125,18 +122,17 @@ export const missionRepository = {
        SELECT *, count(*) OVER () AS total FROM listed
        WHERE CASE WHEN $6::text IS NULL THEN availability <> 'withdrawn' ELSE availability = $6 END
        ORDER BY created_at DESC, id
-       LIMIT $7 OFFSET $8`,
-      [viewerId, q, likePattern(q), categoryId, mode, status, pageLimit, pageOffset],
-    );
-    const totalOf = (rows) => (rows.length ? Number(rows[0].total) : 0);
+       LIMIT $7 OFFSET $8`;
+    const filters = [viewerId, q, likePattern(q), categoryId, mode, status];
 
-    const { rows } = await page(limit, offset);
-    // The total (count(*) OVER ()) travels on every returned row. A page past
-    // the end has no rows, so read the total from the first row of the list.
-    if (rows.length === 0 && offset > 0) {
-      return { rows, total: totalOf((await page(1, 0)).rows) };
+    const { rows } = await pool.query(sql, [...filters, limit, offset]);
+    if (rows.length > 0) {
+      return { rows, total: Number(rows[0].total) };
     }
-    return { rows, total: totalOf(rows) };
+    // count(*) OVER () puts the total on every returned row. An empty page
+    // has no row to read it from, so ask for the first row of the list.
+    const first = await pool.query(sql, [...filters, 1, 0]);
+    return { rows, total: first.rows.length > 0 ? Number(first.rows[0].total) : 0 };
   },
 
   // R03.5: published missions with a location inside the visible map area.
@@ -156,8 +152,8 @@ export const missionRepository = {
 
   async availabilityFor(missionId, viewerId) {
     const { rows } = await pool.query(
-      `SELECT ${availabilitySql("$2")} AS availability FROM mission m WHERE m.id = $1`,
-      [missionId, viewerId],
+      `SELECT ${availabilitySql} AS availability FROM mission m WHERE m.id = $2`,
+      [viewerId, missionId],
     );
     return rows[0]?.availability;
   },

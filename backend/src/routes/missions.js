@@ -71,17 +71,25 @@ missionsRouter.get("/", optionalAuth, async (req, res) => {
   res.json(await missionService.list(req.user, { ...filters, pageSize }));
 });
 
+// Reads "minLon,minLat,maxLon,maxLat" (the visible map area) into four
+// numbers. Anything else, e.g. "abc" or a latitude of 200, is a 422.
+function parseBbox(text) {
+  const numbers = String(text ?? "").split(",").map(Number);
+  const [minLon, minLat, maxLon, maxLat] = numbers;
+  const isLon = (n) => n >= -180 && n <= 180; // false for NaN too
+  const isLat = (n) => n >= -90 && n <= 90;
+  if (numbers.length !== 4 || !isLon(minLon) || !isLat(minLat) || !isLon(maxLon) || !isLat(maxLat)) {
+    throw AppError.badRequest("Invalid query parameters", {
+      fields: [{ field: "bbox", message: "bbox = minLon,minLat,maxLon,maxLat" }],
+    });
+  }
+  return { minLon, minLat, maxLon, maxLat };
+}
+
 // GET /api/missions/map?bbox=minLon,minLat,maxLon,maxLat  (R03.5)
 // Must be declared before "/:id", or Express would treat "map" as an id.
-const bboxQuery = z.object({
-  bbox: z.string().transform((s) => s.split(",").map(Number)).pipe(
-    z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90),
-             z.number().min(-180).max(180), z.number().min(-90).max(90)], "bbox = minLon,minLat,maxLon,maxLat"),
-  ),
-});
 missionsRouter.get("/map", async (req, res) => {
-  const [minLon, minLat, maxLon, maxLat] = parseQuery(bboxQuery, req.query).bbox;
-  res.json({ missions: await missionService.map({ minLon, minLat, maxLon, maxLat }) });
+  res.json({ missions: await missionService.map(parseBbox(req.query.bbox)) });
 });
 
 // POST /api/missions: create a draft (R02.1)

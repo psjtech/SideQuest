@@ -82,18 +82,26 @@ function CategoriesSection() {
   const [editing, setEditing] = useState(null); // { id, name }
   const [error, setError] = useState(null);
 
+  async function reload() {
+    setCategories((await api("/admin/categories")).categories);
+  }
+  useEffect(() => {
+    reload().catch((e) => setError(e.message));
+  }, []);
+
+  // Runs one change (add, rename, (de)activate), then reloads the table.
+  // Returns true on success, so the caller can clear its input.
   async function run(action) {
     try {
       setError(null);
       await action();
-      setCategories((await api("/admin/categories")).categories);
+      await reload();
       return true;
     } catch (e) {
-      setError(e.fields?.[0]?.message ?? e.message);
+      setError(e.fields?.[0]?.message ?? e.message); // 422: show the field's message
       return false;
     }
   }
-  useEffect(() => { run(async () => {}); }, []);
 
   return (
     <section className="card">

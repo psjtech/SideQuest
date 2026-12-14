@@ -95,7 +95,7 @@ export class Mission {
   // timed mission the objectives are left out completely (not even their
   // proof type): only how many there are.
   publicSummary() {
-    return {
+    const summary = {
       id: this.id,
       title: this.title,
       presentation: this.presentation,
@@ -109,19 +109,18 @@ export class Mission {
         note: this.conditions.note,
       },
       objective_count: this.objectives.length,
-      ...(this.isSecret()
-        ? {}
-        : {
-            objectives: this.objectives.map((o) => ({
-              position: o.position,
-              description: o.description,
-              proof_requirement: o.proofRequirement,
-            })),
-          }),
       status: this.status,
       creator: { username: this.creator.username, display_name: this.creator.displayName },
       created_at: this.createdAt,
     };
+    if (!this.isSecret()) {
+      summary.objectives = this.objectives.map((o) => ({
+        position: o.position,
+        description: o.description,
+        proof_requirement: o.proofRequirement,
+      }));
+    }
+    return summary;
   }
 
   // What the creator sees: everything, including secret objectives.

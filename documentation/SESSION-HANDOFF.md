@@ -1,5 +1,7 @@
 # SideQuest: session hand-off (Days 1–6, up to 14 Dec 2026)
 
+> **From now on, work continues on the Windows laptop.** Everything done on the Mac is committed and pushed. On Windows: `git pull`, then tell Claude: *"Read documentation/SESSION-HANDOFF.md and documentation/DEVLOG.md, then continue."* Section 8 has the first steps on Windows.
+
 A summary of everything built so far, why, and what comes next. To continue in a new chat, paste this file (or say "read documentation/SESSION-HANDOFF.md") and the assistant can resume from here. The day-by-day details and the review-question answers are in `documentation/DEVLOG.md`.
 
 ## 1. Context
@@ -127,6 +129,8 @@ I checked the package line by line against the Italian brief and reread every ba
 - **Testing doc:** no longer says "no automated tests exist".
 - **Counts:** test counts updated everywhere (now **36**: 11 unit + 25 API); the scheda lists the 400/413 codes; the OpenAPI version is 0.6.0.
 
+**Simplification pass (same day, after the audit):** 9 hard-to-read spots in 8 files were rewritten in plain style, with behaviour unchanged (tests and browser check). The details are in the DEVLOG. Code style rule from now on: **no clever code for simple tasks.** Prefer plain `if` statements and named helpers over tricks.
+
 Because these fixes were made **before** the delivery, the scheda's "Changes after this delivery" section stays "None yet".
 
 ## 5. How to run (for reference)
@@ -145,14 +149,44 @@ cd frontend && npm install && npm run dev         # http://localhost:5173
 ## 6. What is left
 
 **Before Friday 18 Dec (TECWEB early delivery):**
-1. **Fill in your matricola and institutional email** in `delivery/scheda-sintetica.html`. They are still the yellow `[matricola]` and `[institutional e-mail]` placeholders.
-2. Regenerate the PDF, commit, then run `sh delivery/make-tw-zip.sh` again. **The ZIP currently built contains the placeholders, so don't upload it.**
-3. Upload the ZIP to GigaMail as a transfer link with the 20-day expiry.
-4. Send the email with the exact subject `[TECWEB2627] Consegna anticipata 2627_019` and the link in the body.
-5. Expect a confirmation within 7 working days.
+1. **Fill in your matricola and institutional email** in `delivery/scheda-sintetica.html` (still the yellow `[matricola]` and `[institutional e-mail]` placeholders, which also need removing from their yellow highlight). Also add the matricola to the README "Group" table.
+2. Regenerate the PDF and check it is still **one page**. On Windows, use headless Chrome or Edge:
+   `"C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=Scheda_Sintetica_2627_019.pdf "file:///C:/<path>/delivery/scheda-sintetica.html"` (run inside `delivery/`, or use `msedge.exe` with the same flags).
+3. Commit, then rebuild the ZIP from Git Bash: `sh delivery/make-tw-zip.sh`. Any ZIP built on the Mac had the placeholders, so don't upload it. If Git Bash lacks `unzip`, only the file-count line at the end fails; the ZIP is still created.
+4. Upload the ZIP to GigaMail as a transfer link with the 20-day expiry.
+5. Send the email with the exact subject `[TECWEB2627] Consegna anticipata 2627_019` and the link in the body (draft below).
+6. Expect a confirmation within 7 working days.
+
+Email draft (send from the institutional account):
+
+```
+To:      luigiliberolucio.starace@unina.it
+CC:      <your institutional address>
+Subject: [TECWEB2627] Consegna anticipata 2627_019
+
+Gentile Prof. Starace,
+
+invio la consegna anticipata del progetto SideQuest di Tecnologie Web
+per il gruppo 2627_019 (gruppo individuale, progetto integrato,
+percorso anticipato).
+
+Link per il download (GigaMail): <link>
+
+L'archivio TW_2627_019.zip contiene il codice sorgente del backend
+(con una versione preliminare del frontend), il README con le istruzioni
+di esecuzione e la scheda sintetica del progetto.
+
+Cordiali saluti,
+Pratham Singh Jamwal
+Matricola: <matricola>
+```
 
 **After the delivery, by 31 March 2027:**
-- **R04:** accept a mission atomically; a server-side countdown (`deadline_at`); expiry by a background job within 30 s.
+- **R04** (next feature, planned in small steps):
+  1. `POST /missions/:id/accept`: one transaction creates the instance. The server alone sets `started_at` and `deadline_at`, increments `acceptance_count`, unlocks objective 1 and stores notifications. A retry or double-click returns the existing active instance (no second countdown).
+  2. Participation checks: conditions met, at most 10 active instances, not your own mission, not withdrawn, creator active, not already completed.
+  3. A countdown page using `server_now` + `deadline_at` (the client clock is never trusted).
+  4. An expiry job: overdue active instances become `expired` within 30 s.
 - **R05:** progressive unlocking of secret objectives; proof (text or image) with checks against reuse; scoring.
 - **R06:** personal area; notifications that appear without reload (SSE with a polling fallback); a 5-minute warning.
 - **Frontend:** complete and responsive for mobile.
@@ -162,8 +196,27 @@ cd frontend && npm install && npm run dev         # http://localhost:5173
 
 ## 7. Working agreements
 
+- Keep code simple: no clever one-liners or tricks for simple tasks; plain `if`s and named helpers.
 - Work in small steps. Explain the *why* so every part can be defended in the discussion.
 - Features are checked in the browser (the API panel), not with unexplained terminal commands.
 - Review questions and their answers go in `DEVLOG.md`.
 - Everything must also work on the Windows laptop.
 - Pratham makes the git commits, not the assistant.
+
+## 8. First steps on Windows
+
+The assistant's memory on the Mac does **not** move to Windows; this file and the DEVLOG are the memory.
+
+1. Install Git (with Git Bash), **Node.js 24 LTS**, Docker Desktop (WSL 2 backend) and VS Code with Claude Code.
+2. Clone or `git pull` the repository. Check that `git status` is clean; line endings come from `.gitattributes` (LF).
+3. Port 5432 must be free (no local PostgreSQL service running).
+4. `docker compose up --build -d`, then `docker compose exec backend node src/db/seed.js`, then open http://localhost:5001/api/health and /api/docs. Each laptop has its own database, so run the seed once.
+5. `cd backend`, `npm install`, `npm test`: 36 tests must pass. `npm install` downloads the Windows build of `@node-rs/argon2`; never copy `node_modules` between machines.
+6. `cd frontend`, `npm install`, `npm run dev`, then http://localhost:5173: click through Explore, Map, a mission, login, profile, admin, and create, publish and withdraw a mission.
+7. Hand-checks of the audit fixes. In PowerShell use `curl.exe`, not `curl`.
+   - Body >100 KB → 413.
+   - `charset=latin9` → 415.
+   - `?page=9` → real total.
+   - Admin search `%` → not everyone.
+   - `bbox=abc` → 422.
+8. Then the delivery steps in §6.

@@ -57,7 +57,10 @@ export function MissionFormPage() {
     api("/categories").then((d) => setCategories(d.categories));
     if (id) {
       api(`/missions/${id}`)
-        .then((d) => (d.mission.is_owner ? setValues(fromMission(d.mission)) : setMessage("Only the creator can edit this mission.")))
+        .then((d) => {
+          if (d.mission.is_owner) setValues(fromMission(d.mission));
+          else setMessage("Only the creator can edit this mission.");
+        })
         .catch((e) => setMessage(e.message));
     }
   }, [id]);

@@ -6,6 +6,11 @@ import { availabilityLabel, modeLabel, proofLabel, statusLabel } from "../missio
 // hidden text never reaches the browser (R03.4).
 export function MissionSummary({ mission }) {
   const c = mission.conditions;
+  const conditions = [];
+  if (c.min_completed_missions > 0) conditions.push(`At least ${c.min_completed_missions} completed missions.`);
+  if (c.min_account_age_days > 0) conditions.push(`Account at least ${c.min_account_age_days} days old.`);
+  if (c.note) conditions.push(c.note);
+
   return (
     <article className="card">
       <p className="tags">
@@ -30,11 +35,7 @@ export function MissionSummary({ mission }) {
         </div>
         <div>
           <dt>Conditions</dt>
-          <dd>
-            {c.min_completed_missions > 0 ? `At least ${c.min_completed_missions} completed missions. ` : ""}
-            {c.min_account_age_days > 0 ? `Account at least ${c.min_account_age_days} days old. ` : ""}
-            {c.note || (c.min_completed_missions === 0 && c.min_account_age_days === 0 ? "None" : "")}
-          </dd>
+          <dd>{conditions.length > 0 ? conditions.join(" ") : "None"}</dd>
         </div>
       </dl>
 
