@@ -14,4 +14,6 @@ export const config = {
   databaseUrl: required("DATABASE_URL"),
   sessionSecret: required("SESSION_SECRET"),
   isProduction: process.env.NODE_ENV === "production",
+  // Send the session cookie over HTTPS only. Must be false on plain http://localhost.
+  cookieSecure: process.env.COOKIE_SECURE === "true",
 };

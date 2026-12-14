@@ -214,7 +214,7 @@ Example from the SRS: 4 objectives, 20-minute mission, 5 minutes left → 40 + 2
 
 ## 6. Error and validation handling
 
-Validate request shape at the API boundary, then enforce domain rules in services. Return stable error codes such as `VALIDATION_ERROR` (422), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `MISSION_LOCKED`, `MISSION_UNAVAILABLE`, `CONDITIONS_NOT_MET`, `ACTIVE_LIMIT_REACHED`, `ALREADY_COMPLETED`, `INSTANCE_EXPIRED`, `INSTANCE_TERMINAL`, `OBJECTIVE_LOCKED`, `PROOF_REJECTED` (409/422 as appropriate). Keep explanatory text user-safe and avoid exposing internal exceptions. The client should preserve entered form values when a recoverable validation error occurs.
+Validate request shape at the API boundary, then enforce domain rules in services. Return stable error codes such as `VALIDATION_ERROR` (422), `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `INVALID_CREDENTIALS` (401, also used while locked out), `ACCOUNT_DEACTIVATED` (403), `USERNAME_TAKEN`, `EMAIL_TAKEN`, `CATEGORY_EXISTS` and `CANNOT_DEACTIVATE_SELF` (409), `MISSION_LOCKED`, `MISSION_WITHDRAWN`, `MISSION_NOT_DRAFT`, `INVALID_TRANSITION`, `CATEGORY_INACTIVE`, `NO_OBJECTIVES`, `MISSION_UNAVAILABLE`, `CONDITIONS_NOT_MET`, `ACTIVE_LIMIT_REACHED`, `ALREADY_COMPLETED`, `INSTANCE_EXPIRED`, `INSTANCE_TERMINAL`, `OBJECTIVE_LOCKED`, `PROOF_REJECTED` (409/422 as appropriate). Keep explanatory text user-safe and avoid exposing internal exceptions. The client should preserve entered form values when a recoverable validation error occurs.
 
 ## 7. Development process proposal
 

@@ -55,3 +55,26 @@ Then open http://localhost:5001/api/health in a browser.
 4. Open http://localhost:5001/api/health. It should show `"database":"ok"`.
 
 The `.env` file is not committed, so create it on each machine.
+
+### Administrator account
+
+The administrator is created by a seed script, never by registration (R01.5):
+
+```bash
+docker compose exec backend node src/db/seed-admin.js   # with Docker
+npm run seed:admin                                      # without Docker, inside backend/
+```
+
+Development login: **admin** / **Admin-pass1** (override with `ADMIN_USERNAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`).
+
+### Frontend (website)
+
+With the backend running (option A or B), in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The right-hand **API panel** (development only) shows every request the page sends and the backend's response; hide it with "Hide API".

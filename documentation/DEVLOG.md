@@ -25,3 +25,87 @@ It runs `BEGIN`, then the queries. When the second query throws, it runs `ROLLBA
 
 **5. Which SRS rule does `instance_one_active` enforce, and why in the database?**
 It is a partial unique index on `(user_id, mission_id) WHERE state = 'active'`: a user can have at most one active instance of the same mission (UC-19, extension 6d; the double-click or lost-response case). A JavaScript check alone ("is there an active one? if not, insert") has a race condition: two requests arriving at the same moment can both see "none" and both insert. The database checks the index atomically, so the second insert fails with a unique violation. The server catches that and returns the existing instance without incrementing `acceptance_count` again. The JavaScript check gives a friendly message; the database is the guarantee.
+
+## 2026-12-14 — Day 2: accounts (R01.1–R01.3)
+
+- Built: `POST /api/auth/register`, `/login`, `/logout` and `GET /api/me`. Passwords hashed with Argon2id (`@node-rs/argon2`), input checked with zod (422 with one message per field), sessions stored in PostgreSQL (`express-session` + `connect-pg-simple`), lockout after 5 failures in 15 minutes. Migration `002` makes usernames case-insensitive. Started the React + Vite frontend: Home (server/database status), Register, Login, Profile, and an API panel beside the page that shows each request and response.
+- Why: `@node-rs/argon2` ships ready-built binaries for macOS, Windows and Linux, so no C++ compiler is needed on either laptop. The frontend proxy (`/api` → port 5001) makes page and API one origin, so the cookie works without CORS.
+- Problems / what I learned: a migration that has already run must never be edited; a change goes into a new file (`002`). Tested manually: weak password → 422, duplicate username in another case → 409, old cookie after logout → 401, 5 wrong passwords then the right one → still refused.
+
+### Review questions (Day 2)
+
+**1. Why does login give the same message for "unknown user", "wrong password" and "account locked"?**
+So an attacker cannot use the login form to find out which usernames or emails exist (user enumeration). With different messages, they could test a list of emails and keep only those that answer "wrong password", then attack those. R01.3 requires "a generic error". All three cases return 401 `INVALID_CREDENTIALS` with the same text. Only after a *correct* password does a deactivated account get its own message, because then the person has proved they own it.
+
+**2. Why hash something when the user does not exist (`verifyDummy`)?**
+Argon2id is deliberately slow (about 50 ms). If unknown users were answered instantly and real users after 50 ms, the *response time* would reveal which accounts exist: a timing side channel. Verifying against a dummy hash makes both cases take the same time.
+
+**3. What is a salt, and where is it stored?**
+A random value generated for each password before hashing. Two users with the same password get different hashes, and precomputed tables of common-password hashes (rainbow tables) become useless, because an attacker would have to attack each hash separately. The salt is not secret: it is stored inside the hash string itself, `$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>`, together with the algorithm and cost settings, so `verify` knows how to recompute it.
+
+**4. Why server-side sessions and not JWT tokens?**
+With a session, the cookie holds only a random id; the data is in the `session` table. Logging out deletes the row, so the cookie stops working immediately (tested: old cookie → 401). A JWT is valid until it expires, wherever it is, and the server cannot cancel it without keeping a blocklist, which is a session table again. The SRS needs real invalidation: "logout invalidates it on the server" (R01.3), and a deactivated user's sessions are invalidated (R01.5). `requireAuth` also reloads the user on every request, so deactivation takes effect immediately.
+
+**5. What do `HttpOnly` and `SameSite` protect against?**
+`HttpOnly`: JavaScript in the page cannot read the cookie (`document.cookie`), so an XSS bug cannot steal the session. `SameSite=Lax`: the browser does not send the cookie with requests started by other websites (such as a hidden form POST from an attacker's page), which blocks most CSRF attacks. `Secure` (enabled with `COOKIE_SECURE=true` under HTTPS) sends it only over encrypted connections.
+
+**6. Why does login call `regenerate()` on the session?**
+To prevent session fixation. If an attacker managed to give the victim a session id before login, and the server kept that same id after login, the attacker would now be logged in as the victim. `regenerate()` throws away the old id and issues a new one at the moment of login, so any id known before login becomes useless.
+
+## 2026-12-14 — Day 3: profile and administration (R01.4–R01.8)
+
+- Built: `PATCH /api/me` (display name, bio, preferred area), `POST /api/me/password`, `GET /api/users/:username` (public profile), `GET/PATCH /api/admin/users`, `GET /api/categories`, `GET/POST/PATCH /api/admin/categories`, and the admin seed script (`src/db/seed-admin.js`). Pages: profile editing and password change, public profile, and an Admin page (user search, activate/deactivate, add/rename/deactivate categories).
+- Why: one `requireAdmin` guard on the whole admin router, so no admin route can forget the role check. Sessions are found by user id inside the `session` table, so deactivation and password change can end them on the server.
+- Problems / what I learned: zod's `.strict()` turns "send an extra field like `role`" into a 422 instead of silently ignoring it. Tested 20 cases manually, e.g. admin route without login → 401, as normal user → 403, admin deactivating self → 409, deactivated user's old cookie → 401, password change → the other device is logged out.
+
+### Review questions (Day 3)
+
+**1. Why is the admin check done on the server if the frontend already hides the Admin link?**
+The frontend runs on the user's computer, and anyone can change it or call the API directly with curl or the browser's dev tools. Hiding a link is only convenience. Security has to be on the server: `requireAdmin` runs before every admin route and answers 401 (not logged in) or 403 (logged in, not admin), as R01.7 requires. The Admin page is deliberately reachable by URL so the server's 403 can be seen.
+
+**2. Difference between 401 and 403?**
+401 Unauthorized means "I don't know who you are": no valid session, so log in. 403 Forbidden means "I know who you are, and you are not allowed": logging in again would not help.
+
+**3. How can a user not change their own role through `PATCH /api/me`?**
+In two places. The zod schema has only `display_name`, `bio` and `preferred_area`, with `.strict()`, so `{"role":"ADMIN"}` is rejected with 422. And the SQL `UPDATE` only names those three columns, so even a bug in validation could not change `role` or `email`.
+
+**4. What happens to a user's sessions when an admin deactivates them?**
+`setUserActive` deletes every row in `session` whose JSON contains that `userId`, so all their devices are logged out at once (R01.5). In addition, `requireAuth` reloads the user on each request and refuses inactive accounts, and login refuses them with 403 `ACCOUNT_DEACTIVATED`. Two independent protections.
+
+**5. Why is the admin created by a script and not by registration?**
+R01.5 says so: if registration could create admins, anyone could become one. The script runs only with access to the server or the container, which normal users do not have. It is idempotent: running it again resets the password and re-activates the account. The default password is for development only and can be overridden with `ADMIN_PASSWORD`.
+
+**6. Why can categories not be deleted?**
+Missions reference their category through a foreign key (`mission.category_id`). Deleting a category would break existing missions or force deleting them. Deactivating hides it from new missions (the public list returns only active ones) while old missions keep a valid category (R01.6).
+
+**7. Why does a password change need the current password, and why does it log out other sessions?**
+The current password proves the request comes from the owner, not someone using a laptop left logged in. Ending the other sessions matters because people change a password when they think it leaked: an attacker already logged in elsewhere is thrown out. The current session stays, so the user is not logged out by their own action.
+
+## 2026-12-14 — Day 4: missions (R02)
+
+- Built: `POST /api/missions` (draft), `GET /api/missions/:id` (full for the creator, public summary for others), `PATCH`, `DELETE`, `POST …/publish`, `POST …/withdraw`, `GET …/preview`, `GET /api/me/missions`. A `Mission` domain class (`src/domain/Mission.js`) holds the lifecycle rules with no database or HTTP code; business-rule violations are `DomainError`s that become 409. Pages: My missions (table with actions), mission form (mode, duration, location, conditions, 1–10 objectives with reorder), mission page, preview.
+- Why: rules in a plain class can be unit-tested without a database later (INGSW). Every change runs in a transaction that first locks the mission row (`SELECT … FOR UPDATE OF m`), so an edit and a future acceptance cannot overlap (R02.4).
+- Problems / what I learned: the public summary of a secret mission must not contain objectives at all, not just hide them in the page, because anyone can read the raw API response (checked: the word in the secret objective does not appear in the response). 22 manual checks, e.g. other user's draft → 404, other user's published mission → 403, edit after acceptance → 409 `MISSION_LOCKED`, withdrawal stores a notification for the active participant.
+
+### Review questions (Day 4)
+
+**1. Why does another user get 404 for my draft but 403 for my published mission?**
+R02.6. A draft is private: answering 403 would confirm "this mission exists, you just can't touch it", which leaks information. So the server pretends it does not exist (404). A published mission is public anyway, so there is nothing to hide: the honest answer is 403 "you are not the creator".
+
+**2. How do you make sure secret objectives are never seen before acceptance?**
+The server never sends them. `Mission.publicSummary()` leaves out the `objectives` field entirely for secret timed missions and gives only `objective_count`. Hiding them with CSS or in React would not be enough: the browser's dev tools or curl show the raw JSON. The creator can open Preview, which uses the exact same `publicSummary()`, to check it (R02.5).
+
+**3. What does `SELECT … FOR UPDATE` do, and why is it needed (R02.4)?**
+It locks the mission row until the transaction ends; another transaction that wants to lock the same row waits. Without it: the creator's edit reads "0 acceptances", a participant accepts at that same moment, then the edit saves, and the participant gets a mission that changed after they accepted. With the lock, the two run one after the other: either the edit finishes first and the acceptance sees the new version, or the acceptance finishes first and the edit then sees `acceptance_count = 1` and is refused with 409 `MISSION_LOCKED`. Acceptance (Day 6) will take the same lock.
+
+**4. Why a separate `Mission` class instead of writing the rules in the route?**
+Separation of concerns. The route handles HTTP, the service handles transactions and loading, the domain class holds the rules (can it be published? edited? deleted?). The rules have no database or Express code, so they can be unit-tested directly with plain objects, and they are written in one place even if a second route or a background job needs them. This matches the class diagram in the Software Design (`Mission.publish()`, `withdraw()`, `assertEditable()`, `publicSummary()`).
+
+**5. Why are objectives deleted and re-inserted on edit, and when would that be dangerous?**
+It is the simplest way to apply adds, removals and reordering at once. It would be dangerous if participants had progress pointing at objective ids, because those rows would break. That cannot happen: editing is only allowed while `acceptance_count = 0`, so no instance and no progress exists yet. The edit lock (R02.3) is what makes the simple approach safe.
+
+**6. What is the difference between 409 and 422?**
+422 means the data itself is invalid (title too short, no objectives): the client must fix the input. 409 means the data may be fine, but the current state does not allow the action (publishing a mission that is already published, editing a locked one). Sending the same request again will not work until the state changes.
+
+**7. Why can a draft be deleted but a published mission only withdrawn?**
+Once published, other people may have accepted it; their instances, progress and scores refer to it (foreign keys), so deleting would destroy their history. Withdrawal keeps the data, stops new acceptances, lets active participants finish, and notifies them (R02.7). It is irreversible, so a creator cannot use withdraw and republish to bypass the edit lock.

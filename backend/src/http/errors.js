@@ -1,3 +1,5 @@
+import { DomainError } from "../domain/errors.js";
+
 // One error format for the whole API:
 //   { "error": { "code": "SOME_CODE", "message": "Readable text" } }
 // Services throw an AppError; the errorHandler turns it into the response.
@@ -39,6 +41,10 @@ export function errorHandler(error, req, res, next) {
     return res.status(error.status).json({
       error: { code: error.code, message: error.message, details: error.details },
     });
+  }
+  // A business rule refused the action in the current state (409 Conflict).
+  if (error instanceof DomainError) {
+    return res.status(409).json({ error: { code: error.code, message: error.message } });
   }
   // Malformed JSON body sent by the client.
   if (error.type === "entity.parse.failed") {

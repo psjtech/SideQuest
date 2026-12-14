@@ -2,7 +2,7 @@
 
 Deadline: final submission and discussion by **31 March 2027**. Scope: R01–R06 only. Every slice ends with tests and a docs update.
 
-Proposed stack (confirm before M0): **TypeScript + Express 5 + PostgreSQL** backend, **React + Vite + TypeScript** frontend, Leaflet/OSM, SSE, Vitest + Playwright, Docker Compose.
+Stack (decided 13 Dec 2026): **JavaScript (ES modules) + Express 5 + PostgreSQL** backend, **React + Vite (JavaScript)** frontend, Leaflet/OSM, SSE, Vitest + Playwright, Docker Compose.
 
 ## TECWEB early delivery — Friday 18 December 2026
 
